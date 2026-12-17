@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Modelo deportivo · NFL, NBA y NHL</title>
+<meta name="claude:search" content="Aplicación de pronósticos deportivos con pestañas para NFL, NBA y NHL. En la NFL eliges una semana; en la NBA y la NHL eliges un día y ves los partidos. Cada partido muestra el ganador proyectado por el modelo; la NFL proyecta yardas de jugadores, la NBA las mejores selecciones de puntos, rebotes y asistencias, y la NHL el total de goles (más/menos). Una IA verifica lesiones con búsqueda web. Parecida a una herramienta de props o fantasy.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f5f6f8;--card:#fff;--tx:#14181f;--mut:#6a7280;--bd:#dfe3e8;--ac:#0b5fff;--up:#0a8a4a;--dn:#c93a2b;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1218;--card:#181c24;--tx:#eef1f5;--mut:#98a1b0;--bd:#2a303b;--ac:#5b92ff;--up:#3ecf80;--dn:#ff7060}}
+:root[data-theme="dark"]{--bg:#0f1218;--card:#181c24;--tx:#eef1f5;--mut:#98a1b0;--bd:#2a303b;--ac:#5b92ff;--up:#3ecf80;--dn:#ff7060}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 4px}.sub{color:var(--mut);font-size:13px;margin-bottom:14px}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px}
+.tab{padding:8px 14px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--mut);white-space:nowrap;font:inherit}
+.tab.on{background:var(--ac);color:#fff;border-color:var(--ac)}.tab:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.g{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.g:hover{border-color:var(--ac)}.g .t{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600;font-size:16px;margin:4px 0}.g .t span:first-child{flex:1}.g .t span:last-child{flex:1;text-align:right}
+.m{color:var(--mut);font-size:12px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:16px;z-index:20}
+.ov.on{display:flex}.w{background:var(--bg);border-radius:14px;max-width:900px;width:100%;padding:16px;border:1px solid var(--bd)}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.x{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 10px;font:inherit}
+.ctl{display:flex;flex-wrap:wrap;gap:14px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px;margin:12px 0;font-size:13px}
+.ctl label{display:flex;flex-direction:column;gap:2px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.cols{grid-template-columns:1fr}}
+.cols h3{margin:0 0 6px;font-size:15px}
+.p{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:8px}
+.p.out{opacity:.55}.n{display:flex;justify-content:space-between;gap:6px;font-weight:600}
+.pos{font-size:11px;color:var(--mut);font-weight:500}
+hr{border:0;border-top:1px solid var(--bd);margin:6px 0}
+.r{display:flex;justify-content:space-between;align-items:center;font-size:13px;gap:8px}
+.big{font-size:20px;font-weight:700}.up{color:var(--up)}.dn{color:var(--dn)}
+.bar{height:5px;border-radius:3px;background:var(--bd);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--ac)}
+select,input[type=range]{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:6px}
+.ai{font-size:12px;color:var(--mut);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin-top:10px}.ai a{color:var(--ac)}
+.win{background:var(--card);border:1px solid var(--ac);border-radius:10px;padding:10px 12px;margin-top:10px}.win .big{margin:2px 0}.chip{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;color:var(--ac)}
+.lgs .tab{font-weight:600;font-size:15px}
+.note{color:var(--mut);font-size:12px;margin-top:14px}
+</style></head><body><main>
+<div class="tabs lgs" id="lgs"></div>
+<h1 id="h1">🏈 NFL · Proyección de yardas</h1>
+<div class="sub" id="sub">Elige una semana y un partido para ver el ganador proyectado y los jugadores con mejor rendimiento esperado. Al abrir un partido, una IA busca en la web las lesiones y el clima más recientes.</div>
+<section id="v-nfl"><div class="tabs" id="tabs"></div><div class="m" id="wkinfo" style="margin-bottom:10px"></div><div class="grid" id="grid"></div>
+<p class="note">Las plantillas y promedios base salen de estadísticas reales de la temporada 2026 hasta la semana 14 y del reporte de lesiones del 16 de diciembre; la IA los verifica al abrir cada partido, quita a quien ya no está en el equipo y agrega a los titulares que falten. Los rankings de las defensas son estimaciones mías. Las lesiones y el clima los actualiza la IA con búsqueda web al abrir cada partido; revísalos y corrígelos si algo no cuadra. El ganador proyectado sale del propio modelo (rendimiento esperado de los jugadores, defensa rival, clima, localía, lesiones y el análisis de la IA); no usa momios ni la opinión popular, y en un deporte tan parejo cualquier proyección puede fallar. Las yardas se muestran en yardas, la unidad oficial de la NFL. Es una herramienta de análisis, no una garantía de resultados.</p></section>
+<section id="v-nba" hidden><div class="tabs" id="nba-days"></div><div class="m" id="nba-info" style="margin-bottom:10px"></div><div class="grid" id="nba-grid"></div>
+<p class="note">Datos base: eficiencia de equipos y promedios de jugadores de la temporada 2026-27 (Basketball Reference, 16-17 de diciembre) y reporte de lesiones del 17 de diciembre (Covers). Calendario oficial de la NBA del 17 al 23 de diciembre. Al abrir cada partido, la IA verifica lesiones y alineaciones y agrega jugadores que falten. Una tarea automática revisa lesiones y alineaciones cada pocas horas y va agregando los días siguientes del calendario. No usa momios ni la opinión popular.</p></section>
+<section id="v-nhl" hidden><div class="tabs" id="nhl-days"></div><div class="m" id="nhl-info" style="margin-bottom:10px"></div><div class="grid" id="nhl-grid"></div>
+<p class="note">Datos base: goles a favor y en contra, porteros y anotadores de la temporada 2026-27 (Hockey Reference, 16-17 de diciembre) y reportes de lesiones de NHL.com y The Hockey News. Calendario del 17 al 22 de diciembre (del 23 al 25 la NHL tiene receso navideño). Una tarea automática revisa lesiones y porteros cada pocas horas, va agregando los días siguientes del calendario, y al abrir un partido también puedes pedir a la IA que lo vuelva a revisar. No usa momios ni la opinión popular.</p></section>
+</main>
+<div class="ov" id="ov"><div class="w" id="w"></div></div>
+<script>
+// pd/rd: debilidad de la defensa vs pase / carrera (1.00 = promedio, mayor = más débil)
+const T={ARI:["Cardinals",1.04,1.06],ATL:["Falcons",1.02,.98],BAL:["Ravens",1.03,.92],BUF:["Bills",.97,1.0],CAR:["Panthers",1.06,1.08],CHI:["Bears",1.0,1.04],CIN:["Bengals",1.08,1.05],CLE:["Browns",.93,.95],DAL:["Cowboys",1.09,1.07],DEN:["Broncos",.92,.97],DET:["Lions",.99,.99],GB:["Packers",.95,.96],HOU:["Texans",.9,.94],IND:["Colts",1.0,1.01],JAC:["Jaguars",.98,1.0],KC:["Chiefs",.96,1.02],LV:["Raiders",1.07,1.1],LAC:["Chargers",.97,.95],LA:["Rams",1.0,.97],MIA:["Dolphins",1.05,1.06],MIN:["Vikings",.94,1.0],NE:["Patriots",.97,.98],NO:["Saints",1.06,1.07],NYG:["Giants",1.05,1.03],NYJ:["Jets",1.04,1.04],PHI:["Eagles",.95,.93],PIT:["Steelers",1.01,.96],SF:["49ers",.96,.99],SEA:["Seahawks",.9,.93],TB:["Buccaneers",1.0,1.0],TEN:["Titans",1.05,1.05],WAS:["Commanders",1.07,1.06]};
+// base: estadísticas reales 2026 hasta la semana 14 (yardas por juego) y reporte de lesiones del 16 de dic; [nombre,pos,yardas/juego,estatus inicial,nota]
+const R={ARI:[["Carson Beck", "QB", 185, 1, "Espasmos de espalda; suplente: Kedon Slovis"],["Tyler Allgeier", "RB", 48.5],["Jeremiyah Love", "RB", 44.7, 2, "Esguince de tobillo"],["Michael Wilson", "WR", 60.7],["Trey McBride", "TE", 63.1]],
+ATL:[["Andy Dalton", "QB", 190],["Michael Penix Jr.", "QB", 190, 3, "Lesión de hombro"],["Bijan Robinson", "RB", 88.5],["Drake London", "WR", 86.4],["Jahan Dotson", "WR", 38.5],["Kyle Pitts", "TE", 27.8]],
+BAL:[["Jacoby Brissett", "QB", 235.1],["Lamar Jackson", "QB", 193, 3, "En lista de lesionados (IR)"],["Derrick Henry", "RB", 69.4],["Zay Flowers", "WR", 83.2],["Rashod Bateman", "WR", 33.6, 1, "Enfermedad"],["Mark Andrews", "TE", 28.6]],
+BUF:[["Josh Allen", "QB", 237.0],["James Cook", "RB", 102.0],["Khalil Shakir", "WR", 56.2],["D.J. Moore", "WR", 55.8],["Dalton Kincaid", "TE", 48.2]],
+CAR:[["Bryce Young", "QB", 270.9],["Chuba Hubbard", "RB", 96.5],["Tetairoa McMillan", "WR", 74.8],["Jalen Coker", "WR", 58.5],["Darren Waller", "TE", 34.2, 2, "Lesión de rodilla"]],
+CHI:[["Caleb Williams", "QB", 252.8],["D'Andre Swift", "RB", 60.6, 2, "Lesión de rodilla"],["Kyle Monangai", "RB", 61.8],["Rome Odunze", "WR", 65.5],["Luther Burden", "WR", 61.1],["Colston Loveland", "TE", 36.1, 2, "Esguince de MCL, semana a semana"]],
+CIN:[["Joe Burrow", "QB", 289.2],["Chase Brown", "RB", 44.6],["Ja'Marr Chase", "WR", 90.5],["Tee Higgins", "WR", 83.0],["Mike Gesicki", "TE", 30.8]],
+CLE:[["Shedeur Sanders", "QB", 190, 0, "Titular tras la lesión de Watson"],["Deshaun Watson", "QB", 239, 3, "Lesión de rodilla, fuera de temporada"],["Quinshon Judkins", "RB", 47.5, 2, "Protocolo de conmoción"],["KC Concepcion", "WR", 52.5],["Denzel Boston", "WR", 46.2, 2, "Conmoción"],["Harold Fannin", "TE", 54.0]],
+DAL:[["Dak Prescott", "QB", 271.8],["Javonte Williams", "RB", 68.6, 2, "Lesión de tobillo"],["CeeDee Lamb", "WR", 103.2, 2, "Lesión de tobillo"],["George Pickens", "WR", 72.5],["Ryan Flournoy", "WR", 39.2]],
+DEN:[["Bo Nix", "QB", 207.4],["Jonah Coleman", "RB", 50.8],["Jaylen Waddle", "WR", 42.5],["Pat Bryant", "WR", 50.8]],
+DET:[["Jared Goff", "QB", 274.8],["Jahmyr Gibbs", "RB", 111.4, 2, "Esguince de tobillo"],["Amon-Ra St. Brown", "WR", 83.9],["Jameson Williams", "WR", 64.5],["Sam LaPorta", "TE", 44.0]],
+GB:[["Jordan Love", "QB", 281.7],["Josh Jacobs", "RB", 45.0, 1, "Solo 5 partidos jugados; estatus por confirmar"],["Kaleb Johnson", "RB", 21.7],["Matthew Golden", "WR", 86.3],["Christian Watson", "WR", 87.1],["Tucker Kraft", "TE", 35.2, 3, "Desgarro de MCL"]],
+HOU:[["C.J. Stroud", "QB", 268.8],["Woody Marks", "RB", 40.8],["Nico Collins", "WR", 66.9],["Xavier Hutchinson", "WR", 38.4],["Kayshon Boutte", "WR", 35.9, 2, "Lesión de cadera"],["Dalton Schultz", "TE", 34.5]],
+IND:[["Anthony Richardson", "QB", 185, 0, "Titular tras la liberación de Daniel Jones"],["Jonathan Taylor", "RB", 76.9],["Seth McGowan", "RB", 26.5, 2, "Isquiotibial"],["Keenan Allen", "WR", 43.9],["Josh Downs", "WR", 39.3],["Tyler Warren", "TE", 35.9]],
+JAC:[["Trevor Lawrence", "QB", 243.6, 2, "Conmoción"],["Bhayshul Tuten", "RB", 65.5],["Jakobi Meyers", "WR", 55.7],["Parker Washington", "WR", 74.8, 2, "Hombro (AC)"],["Brenton Strange", "TE", 36.6]],
+KC:[["Patrick Mahomes", "QB", 264.7, 1, "Isquiotibial izquierdo"],["Kenneth Walker III", "RB", 99.1],["Rashee Rice", "WR", 47.5],["Xavier Worthy", "WR", 28.5],["Travis Kelce", "TE", 59.3]],
+LV:[["Fernando Mendoza", "QB", 205],["Ashton Jeanty", "RB", 42.7],["Tre Tucker", "WR", 53.8],["Brock Bowers", "TE", 81.2]],
+LAC:[["Justin Herbert", "QB", 192.7],["Omarion Hampton", "RB", 58.8],["Ladd McConkey", "WR", 53.3],["Quentin Johnston", "WR", 37.7],["Tre' Harris", "WR", 40.2, 2, "Lesión de espalda"]],
+LA:[["Matthew Stafford", "QB", 240.4, 2, "Esguince de codo (UCL)"],["Blake Corum", "RB", 71.6],["Kyren Williams", "RB", 54.7],["Puka Nacua", "WR", 102.1],["Davante Adams", "WR", 80.0],["Tyler Higbee", "TE", 29.8]],
+MIA:[["Kyle McCord", "QB", 201, 0, "Titular mientras Malik Willis está lesionado"],["Malik Willis", "QB", 175, 3, "Lesión de ingle"],["Ollie Gordon II", "RB", 58.8, 2, "Lesión de tobillo"],["Malik Washington", "WR", 40.3],["Caleb Douglas", "WR", 55.0, 1, "Cuádriceps"],["Greg Dulcich", "TE", 29.5]],
+MIN:[["Kirk Cousins", "QB", 258.3],["Kyler Murray", "QB", 170, 3, "Lesionado; Cousins es el titular"],["Aaron Jones", "RB", 52.4],["Jordan Mason", "RB", 47.8],["Justin Jefferson", "WR", 77.4],["Jordan Addison", "WR", 39.8],["T.J. Hockenson", "TE", 47.7]],
+NE:[["Tommy DeVito", "QB", 185, 1, "Lesión de costillas"],["Drake Maye", "QB", 233, 3, "Fractura de peroné"],["Rhamondre Stevenson", "RB", 49.1],["DeMario Douglas", "WR", 44.8],["Mack Hollins", "WR", 42.3],["Hunter Henry", "TE", 38.2]],
+NO:[["Spencer Rattler", "QB", 195],["Tyler Shough", "QB", 239, 3, "Lesión de hombro (AC)"],["Travis Etienne", "RB", 50.6],["Chris Olave", "WR", 88.5],["Devaughn Vele", "WR", 41.8],["Juwan Johnson", "TE", 32.5]],
+NYG:[["J.J. McCarthy", "QB", 199.2],["Cam Skattebo", "RB", 57.1],["Malik Nabers", "WR", 70.5],["Malachi Fields", "WR", 41.5],["Isaiah Likely", "TE", 58.7]],
+NYJ:[["Geno Smith", "QB", 216.6],["Braelon Allen", "RB", 63.8],["Breece Hall", "RB", 51.9],["Garrett Wilson", "WR", 67.7],["Adonai Mitchell", "WR", 46.7],["Kenyon Sadiq", "TE", 23.2]],
+PHI:[["Joe Milton III", "QB", 185],["Jalen Hurts", "QB", 187, 3, "Coágulos; en lista de lesionados"],["Saquon Barkley", "RB", 47.4],["DeVonta Smith", "WR", 76.4],["Makai Lemon", "WR", 33.4],["Dallas Goedert", "TE", 39.4, 2, "Lesión de hombro"]],
+PIT:[["Mason Rudolph", "QB", 195, 0, "Titular; Aaron Rodgers ya no está con el equipo"],["Jaylen Warren", "RB", 69.1],["Rico Dowdle", "RB", 29.4],["D.K. Metcalf", "WR", 47.7],["Germie Bernard", "WR", 31.9],["Pat Freiermuth", "TE", 30.0]],
+SF:[["Brock Purdy", "QB", 262.4],["Christian McCaffrey", "RB", 60.5],["Mike Evans", "WR", 64.0, 2, "Lesión de tendón de Aquiles"],["Deebo Samuel", "WR", 47.1, 2, "Lesión de hombro"],["Jordan Watkins", "WR", 32.2],["George Kittle", "TE", 55.7]],
+SEA:[["Sam Darnold", "QB", 206.0],["Emanuel Wilson", "RB", 56.2],["Zach Charbonnet", "RB", 71.3],["Jaxon Smith-Njigba", "WR", 119.1],["Cooper Kupp", "WR", 24.9]],
+TB:[["Baker Mayfield", "QB", 197.2],["Bucky Irving", "RB", 90.0],["Emeka Egbuka", "WR", 42.4],["Chris Godwin Jr.", "WR", 28.8, 2, "Lesión de hombro"],["Ted Hurst", "WR", 29.4],["Cade Otton", "TE", 30.9]],
+TEN:[["Cam Ward", "QB", 212.0],["Tony Pollard", "RB", 75.4],["Carnell Tate", "WR", 82.8],["Elic Ayomanor", "WR", 31.3]],
+WAS:[["Jayden Daniels", "QB", 184.3],["Jacory Croskey-Merritt", "RB", 53.6],["Rachaad White", "RB", 25.7],["Stefon Diggs", "WR", 47.9],["Antonio Williams", "WR", 43.6, 2, "Lesión de rodilla (menisco)"],["Chig Okonkwo", "TE", 34.6]]};
+// clima inicial por sede local: [temp °C, viento km/h, techo]
+const WX={ARI:[22,0,1],ATL:[22,0,1],DET:[22,0,1],HOU:[22,0,1],IND:[22,0,1],LV:[22,0,1],LA:[22,0,1],MIN:[22,0,1],NO:[22,0,1],DAL:[22,0,1],BUF:[-2,23,0],CHI:[-1,18,0],GB:[-4,13,0],CLE:[1,16,0],NYG:[2,14,0],PIT:[1,13,0],NE:[1,16,0],KC:[-1,14,0],CIN:[2,11,0],BAL:[3,11,0],PHI:[3,13,0],WAS:[4,10,0],TEN:[8,10,0],CAR:[10,8,0],TB:[20,10,0],JAC:[17,11,0],MIA:[24,13,0],SEA:[7,10,0],SF:[13,11,0],DEN:[2,14,0],LAC:[17,8,0],NYJ:[2,14,0]};
+const W={
+15:[["SF","LAC","Jue 17 dic · 7:15 PM"],["SEA","PHI","Sáb 19 dic · 4:00 PM"],["CHI","BUF","Sáb 19 dic · 7:20 PM"],["MIA","GB","Dom 20 dic · 12:00 PM"],["NO","TB","Dom 20 dic · 12:00 PM"],["IND","TEN","Dom 20 dic · 12:00 PM"],["ATL","WAS","Dom 20 dic · 12:00 PM"],["CIN","CAR","Dom 20 dic · 12:00 PM"],["CLE","NYG","Dom 20 dic · 12:00 PM"],["BAL","PIT","Dom 20 dic · 12:00 PM"],["JAC","HOU","Dom 20 dic · 12:00 PM"],["NYJ","ARI","Dom 20 dic · 3:05 PM"],["DEN","LV","Dom 20 dic · 3:25 PM"],["DAL","LA","Dom 20 dic · 3:25 PM"],["DET","MIN","Dom 20 dic · 7:20 PM"],["NE","KC","Lun 21 dic · 7:15 PM"]],
+16:[["HOU","PHI","Jue 24 dic · 7:15 PM"],["GB","CHI","Vie 25 dic · 12:00 PM"],["BUF","DEN","Vie 25 dic · 3:30 PM"],["LA","SEA","Vie 25 dic · 7:15 PM"],["CIN","IND","Sáb 26 dic · 3:30 PM"],["WAS","MIN","Sáb 26 dic · 7:00 PM"],["ARI","NO","Dom 27 dic · 12:00 PM"],["CAR","PIT","Dom 27 dic · 12:00 PM"],["CLE","BAL","Dom 27 dic · 12:00 PM"],["LAC","MIA","Dom 27 dic · 12:00 PM"],["NE","NYJ","Dom 27 dic · 12:00 PM"],["TB","ATL","Dom 27 dic · 12:00 PM"],["TEN","LV","Dom 27 dic · 3:05 PM"],["SF","KC","Dom 27 dic · 3:25 PM"],["JAC","DAL","Dom 27 dic · 7:20 PM"],["NYG","DET","Lun 28 dic · 7:15 PM"]],
+17:[["BAL","CIN","Jue 31 dic · 7:15 PM"],["KC","LAC","Dom 3 ene · hora por definir"],["DEN","NE","Dom 3 ene · hora por definir"],["LA","TB","Dom 3 ene · hora por definir"],["WAS","JAC","Dom 3 ene · hora por definir"],["BUF","MIA","Dom 3 ene · 12:00 PM"],["IND","CLE","Dom 3 ene · 12:00 PM"],["MIN","NYJ","Dom 3 ene · 12:00 PM"],["NO","ATL","Dom 3 ene · 12:00 PM"],["NYG","DAL","Dom 3 ene · 12:00 PM"],["PIT","TEN","Dom 3 ene · 12:00 PM"],["SEA","CAR","Dom 3 ene · 12:00 PM"],["LV","ARI","Dom 3 ene · 3:05 PM"],["DET","CHI","Dom 3 ene · 3:25 PM"],["PHI","SF","Dom 3 ene · 7:20 PM"],["HOU","GB","Lun 4 ene · 7:15 PM"]],
+18:[["CLE","CIN"],["MIA","NE"],["JAC","IND"],["LV","KC"],["TB","NO"],["PIT","BAL"],["SEA","LA"],["LAC","DEN"],["DAL","WAS"],["PHI","NYG"],["DET","GB"],["SF","ARI"],["CHI","MIN"],["TEN","HOU"],["ATL","CAR"],["NYJ","BUF"]].map(x=>[x[0],x[1],"Dom 10 ene · hora por definir"])};
+const WK={15:"Del jue 17 al lun 21 de diciembre",16:"Del jue 24 al lun 28 de diciembre",17:"Del jue 31 de diciembre al lun 4 de enero",18:"Domingo 10 de enero"};
+const G=[];Object.keys(W).forEach(w=>W[w].forEach(x=>G.push([x[0],x[1],x[2],+w])));
+const $=s=>document.querySelector(s);let cur=null,S={},wk=15,SM=null,ctrl=null;
+const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LBL=["Sano","Cuestionable","Dudoso","Baja"],MAP={sano:0,cuestionable:1,dudoso:2,baja:3};
+// huecos sin jugador (sin TE, sin 2.º WR, sin QB activo) se rellenan con un valor de reemplazo para no castigar a equipos con menos jugadores listados
+const miss=(l,out)=>{const a=l.filter(p=>!out(p));return(a.some(p=>p[1]=="QB")?0:170)+(a.some(p=>p[1]=="RB")?0:50)+Math.max(0,2-a.filter(p=>p[1]=="WR").length)*45+(a.some(p=>p[1]=="TE")?0:40)};
+const bs=t=>{let q=0;return R[t].reduce((a,p)=>{if(p[3]==3)return a;if(p[1]=="QB"){if(q)return a;q=1}return a+p[2]},0)+miss(R[t],p=>p[3]==3)};
+const LG=Object.keys(R).reduce((a,t)=>a+bs(t),0)/32;
+const dw=t=>(T[t][1]+T[t][2])/2;
+function initS(i){if(!S[i]){const x=WX[G[i][1]];S[i]={temp:x[0],wind:x[1],dome:!!x[2],rain:false,wxKind:"típico",inj:{},note:{},adj:{},extra:{},gone:{},why:"",ai:{state:"idle"}};G[i].slice(0,2).forEach(t=>R[t].forEach(p=>{S[i].inj[t+p[0]]=p[3]||0;if(p[4])S[i].note[t+p[0]]=p[4]}))}return S[i]}
+const ros=(i,t)=>{const st=initS(i);return R[t].filter(p=>!st.gone[t+p[0]]).concat(st.extra[t]||[])};
+const bwc={};
+// probabilidad base de victoria local (sin lesiones ni clima): solo para el guion del partido
+function baseWp(i){if(bwc[i]==null){const g=G[i],pts=(t,o)=>22.5*(bs(t)/LG)*dw(o);bwc[i]=100/(1+Math.exp(-(pts(g[1],g[0])-pts(g[0],g[1])+1.5)/6.1))}return bwc[i]}
+function proj(team,opp,home,p,gi){const[n,pos,b]=p,st=initS(gi),inj=st.inj[team+n];
+ if(inj==3)return{y:0,out:1};
+ const pass=pos!="RB";let m=pass?T[opp][1]:T[opp][2];
+ const wind=st.wind,temp=st.temp;
+ if(st.dome){}else if(pass){m*=1-.0037*Math.max(0,wind-13)-.0054*Math.max(0,-temp)-(st.rain?.04:0)}else{m*=1+.0012*Math.max(0,wind-16)+(st.rain?.03:0)}
+ const hw=baseWp(gi),fav=(home?hw:100-hw)-50;m*=pass?1-fav*.0012:1+fav*.0025;
+ if(home)m*=1.015;
+ const mates=ros(gi,team),qbs=mates.filter(q=>q[1]=="QB");
+ if(pos!="QB"&&qbs.length&&qbs.every(q=>st.inj[team+q[0]]==3))m*=pass?.8:1.03;
+ let boost=0;mates.forEach(q=>{if(q[0]!=n&&st.inj[team+q[0]]==3&&q[1]!="QB"&&(q[1]==pos||(pass&&q[1]!="RB"&&pos!="QB")))boost+=pos=="RB"?.12:.07});
+ m*=1+boost;m*=[1,.93,.84][inj];
+ return{y:b*m,out:0,m}}
+// ganador proyectado: puntos esperados de cada equipo según las yardas proyectadas de sus jugadores clave + ajuste de la IA
+function fc(i){const g=G[i],st=initS(i),a=g[0],h=g[1];
+ const tot=(t,o,hm)=>{let q=0;const l=ros(i,t);return l.reduce((s,p)=>{if(p[1]=="QB"){if(q||st.inj[t+p[0]]==3)return s;q=1}return s+proj(t,o,hm,p,i).y},0)+miss(l,p=>st.inj[t+p[0]]==3)};
+ const ph=22.5*tot(h,a,true)/LG,pa=22.5*tot(a,h,false)/LG;
+ const m=ph-pa+1.5+((st.adj[h]||0)-(st.adj[a]||0));
+ const pH=100/(1+Math.exp(-m/6.1)),win=m>=0?h:a,avg=(ph+pa)/2;
+ let sH=Math.round(avg+m/2),sA=Math.round(avg-m/2);
+ if(sH==sA){if(m>=0)sH++;else sA++}
+ return{win,m,pH,pw:m>=0?pH:100-pH,sH,sA,close:Math.abs(m)<1.5}}
+/*DOM*/
+const tabs=$("#tabs"),grid=$("#grid");
+function fromHash(){try{const m=(location.hash||"").match(/^#semana-(\d+)$/);if(m&&W[m[1]])wk=+m[1]}catch(e){}}
+function renderTabs(){tabs.innerHTML="";Object.keys(W).forEach(w=>{const b=document.createElement("button");b.className="tab"+(+w==wk?" on":"");b.textContent="Semana "+w;b.onclick=()=>{wk=+w;try{location.hash="semana-"+w}catch(e){}renderTabs();renderGrid()};tabs.appendChild(b)})}
+function renderGrid(){$("#wkinfo").textContent=WK[wk]+" · horarios en hora de Ciudad de México";grid.innerHTML="";
+ G.forEach((g,i)=>{if(g[3]!=wk)return;const st=initS(i),f=fc(i),b=document.createElement("button");b.className="g";b.onclick=()=>open(i);
+ b.innerHTML=`<div class="m">${esc(g[2])}</div><div class="t"><span>${T[g[0]][0]}</span><span class="m">@</span><span>${T[g[1]][0]}</span></div><div class="m">${st.dome?"Techo cerrado":st.temp+" °C · viento "+st.wind+" km/h"}</div><div class="chip">🧠 Gana ${T[f.win][0]} · ${f.pw.toFixed(0)}%</div> <div class="m">Ver proyecciones →</div>`;grid.appendChild(b)})}
+try{window.claude?.use?.("sample").then(x=>{SM=x||null;if(cur!=null){if(SM&&S[cur]?.ai.state=="idle"&&!S[cur]?.auto)refresh(cur);else render(cur)}}).catch(()=>{})}catch(e){}
+function render(gi){const g=G[gi],st=initS(gi),w=$("#w"),ai=st.ai,f=fc(gi);
+ const sides=[[g[0],g[1],false],[g[1],g[0],true]];
+ let all=[];sides.forEach(([t,o,h])=>ros(gi,t).forEach(p=>{const r=proj(t,o,h,p,gi);all.push({t,p,r,up:r.out?0:r.y/p[2]})}));
+ const top=[...all].filter(a=>!a.r.out).sort((a,b)=>b.up-a.up).slice(0,3).map(a=>a.p[0]);
+ const sel=(t,n)=>`<select data-k="${t+n}">${LBL.map((l,k)=>`<option value="${k}" ${st.inj[t+n]==k?"selected":""}>${l}</option>`).join("")}</select>`;
+ const col=([t,o,h])=>`<div><h3>${T[t][0]} ${h?"(local)":"(visitante)"}</h3>${all.filter(a=>a.t==t).sort((a,b)=>b.r.y-a.r.y).map(a=>{const[n,pos,b]=a.p,line=Math.round(b*2)/2,y=a.r.y,d=y-line,nt=st.note[t+n];
+ return `<div class="p ${a.r.out?"out":""}"><div class="n"><span>${top.includes(n)?"🔥 ":""}${n} <span class="pos">${pos}</span></span>${sel(t,n)}</div>${nt?`<div class="m">🤖 ${esc(nt)}</div>`:""}<hr>
+ <div class="r"><span class="m">${pos=="QB"?"Yardas por pase":pos=="RB"?"Yardas terrestres":"Yardas recibidas"} · Línea ${line}</span>
+ <span class="big ${d>=3?"up":d<=-3?"dn":""}">${a.r.out?"—":y.toFixed(1)}</span></div>
+ ${a.r.out?`<div class="m">Baja: no se proyecta</div>`:`<div class="m">${d>=3?"Inclinación: MÁS de la línea":d<=-3?"Inclinación: MENOS de la línea":"Cerca de la línea"} (${d>=0?"+":""}${d.toFixed(1)}) · rango ${Math.round(y*.78)}–${Math.round(y*1.25)}</div><div class="bar"><i style="width:${Math.min(100,y/(pos=="QB"?3.2:pos=="RB"?1.4:1.5))}%"></i></div>`}</div>`}).join("")}</div>`;
+ const far=g[3]>15?" Para partidos lejanos el estatus es el de hoy y puede cambiar.":"";
+ const banner=ai.state=="loading"?`<div class="ai">⏳ La IA está buscando lesiones, clima y contexto del partido…</div>`
+  :ai.state=="done"?`<div class="ai">🤖 Actualizado por IA el ${esc(ai.when)} · ${ai.n} jugadores con reporte${ai.src.length?" · Fuentes: "+ai.src.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.titulo||x.title||"fuente")}</a>`).join(", "):""}.${far}</div>`
+  :ai.state=="error"?`<div class="ai">⚠️ ${esc(ai.msg)}</div>`:"";
+ const panel=`<div class="win"><div class="m">🧠 Ganador proyectado por el modelo</div><div class="big">${f.close?"Muy parejo, ligera ventaja de ":""}${T[f.win][0]} <span class="m">${f.pw.toFixed(0)}%</span></div><div class="m">Marcador estimado: ${T[g[1]][0]} ${f.sH} – ${T[g[0]][0]} ${f.sA}</div><div class="bar"><i style="width:${f.pH.toFixed(0)}%"></i></div><div class="r m"><span>${T[g[1]][0]} ${f.pH.toFixed(0)}%</span><span>${T[g[0]][0]} ${(100-f.pH).toFixed(0)}%</span></div>${st.why?`<div class="m" style="margin-top:4px">🤖 ${esc(st.why)}</div>`:""}</div>`;
+ w.innerHTML=`<div class="hd"><div><h2 style="margin:0">${T[g[0]][0]} @ ${T[g[1]][0]}</h2><div class="m">Semana ${g[3]} · ${esc(g[2])} · hora de CDMX</div></div><div style="display:flex;gap:6px">${SM?`<button class="x" id="up" ${ai.state=="loading"?"disabled":""}>🔄 Actualizar con IA</button>`:""}<button class="x" id="cl">Cerrar ✕</button></div></div>
+ ${panel}${autoB(st)}${banner}
+ <div class="ctl"><label>Temperatura: <b>${st.temp} °C</b><input type="range" min="-20" max="40" value="${st.temp}" ${st.dome?"disabled":""} data-w="temp"></label>
+ <label>Viento: <b>${st.wind} km/h</b><input type="range" min="0" max="50" value="${st.wind}" ${st.dome?"disabled":""} data-w="wind"></label>
+ <label>Lluvia/nieve<input type="checkbox" ${st.rain?"checked":""} ${st.dome?"disabled":""} data-w="rain"></label>${st.dome?'<span class="m">Estadio con techo: el clima no afecta.</span>':`<span class="m">${st.wxKind=="pronóstico"?"Pronóstico encontrado por la IA.":"Clima típico estimado para esa fecha y ciudad; se reemplaza con el pronóstico cuando está disponible."}</span>`}</div>
+ <div class="cols">${sides.map(col).join("")}</div>
+ <p class="note">El modelo combina: promedio base del jugador, debilidad de la defensa rival contra pase o carrera, clima (viento, frío, lluvia), localía, guion del partido según el equipo más fuerte, y lesiones propias o de compañeros (si cae un receptor, los demás suben). El ganador sale de los puntos esperados de cada equipo más un ajuste de la IA por factores que el modelo no ve (línea ofensiva, defensa, descanso, motivación). 🔥 = mayor alza proyectada frente a su promedio.</p>`;
+ $("#cl").onclick=close;
+ const up=$("#up");if(up)up.onclick=()=>refresh(gi,true);
+ w.querySelectorAll("select").forEach(x=>x.onchange=()=>{st.inj[x.dataset.k]=+x.value;delete st.note[x.dataset.k];render(gi)});
+ w.querySelectorAll("[data-w]").forEach(i=>{const k=i.dataset.w,u=k=="temp"?" °C":" km/h";
+  if(k=="rain")i.onchange=()=>{st.rain=i.checked;render(gi)};
+  else{i.oninput=()=>{st[k]=+i.value;i.parentNode.querySelector("b").textContent=i.value+u};i.onchange=()=>render(gi)}})}
+function applyNFL(gi,v){const st=initS(gi),g=G[gi];
+  const map={};[g[0],g[1]].forEach(t=>ros(gi,t).forEach(p=>map[p[0].toLowerCase()]=t+p[0]));
+  let n=0;(Array.isArray(v?.jugadores)?v.jugadores:[]).forEach(j=>{const k=map[String(j?.nombre||"").toLowerCase()],es=String(j?.estatus||"").toLowerCase(),c=MAP[es];
+   if(k&&es=="fuera_del_equipo"){st.gone[k]=1;n++}else if(k&&c!==undefined){st.inj[k]=c;st.note[k]=String(j.nota||"").slice(0,140);n++}});
+  (Array.isArray(v?.agregar)?v.agregar:[]).slice(0,8).forEach(a=>{const t=[g[0],g[1]].find(x=>x==a?.equipo),nm=String(a?.nombre||"").trim().slice(0,40),pos=String(a?.pos||"").toUpperCase(),b=Number(a?.yardas_por_juego),c=MAP[String(a?.estatus||"sano").toLowerCase()]??0;
+   if(!t||!nm||!["QB","RB","WR","TE"].includes(pos)||!(b>=10&&b<=400)||map[nm.toLowerCase()])return;
+   (st.extra[t]=st.extra[t]||[]).push([nm,pos,Math.round(b*10)/10]);st.inj[t+nm]=c;st.note[t+nm]=String(a.nota||"").slice(0,140);n++});
+  const c=v?.clima;if(!st.dome&&c){if(Number.isFinite(c.tempC))st.temp=Math.max(-20,Math.min(40,Math.round(c.tempC)));if(Number.isFinite(c.vientoKmh))st.wind=Math.max(0,Math.min(50,Math.round(c.vientoKmh)));if(typeof c.lluvia=="boolean")st.rain=c.lluvia;if(c.tipo=="pronostico")st.wxKind="pronóstico"}
+  const aj=v?.ajuste_puntos;[g[0],g[1]].forEach(t=>{const x=Number(aj?.[t]);if(Number.isFinite(x))st.adj[t]=Math.max(-4,Math.min(4,x))});
+  st.why=String(v?.analisis||"").slice(0,240);
+  const src=(Array.isArray(v?.fuentes)?v.fuentes:[]).filter(x=>typeof x?.url=="string"&&x.url.startsWith("https://")).slice(0,4);
+  return{n,src}}
+// banner de la actualización automática (tarea programada que escribe en la base de datos de la página)
+function autoB(st){const a=st.auto;if(!a)return"";return `<div class="ai">🔄 Actualización automática: ${esc(a.when)}${a.src&&a.src.length?" · Fuentes: "+a.src.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.titulo||x.title||"fuente")}</a>`).join(", "):""}</div>`}
+async function refresh(gi,force){const st=initS(gi),g=G[gi];if(!SM||st.ai.state=="loading")return;
+ if(st.ai.state=="done"&&!force)return;
+ let lim={};try{lim=await SM.limits()}catch(e){}
+ if(!lim.webSearch){st.ai={state:"error",msg:"La búsqueda web no está disponible aquí; ajusta las lesiones manualmente."};if(cur==gi)render(gi);return}
+ st.ai={state:"loading"};if(cur==gi)render(gi);
+ ctrl?.abort();const my=ctrl=new AbortController();
+ const hoy=new Date().toLocaleDateString("es-MX",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+ const names=[g[0],g[1]].map(t=>T[t][0]+" ("+t+"): "+ros(gi,t).map(p=>p[0]+" ["+p[1]+"]").join(", ")).join("\n");
+ const sede=st.dome?"estadio con techo (no hace falta el clima)":"estadio de "+T[g[1]][0]+" (al aire libre)";
+ const prompt=`Hoy es ${hoy}. Busca en la web la información MÁS RECIENTE y confiable (reportes oficiales de lesiones de la NFL, noticias de los equipos, pronóstico del tiempo) para el partido de la NFL ${T[g[0]][0]} @ ${T[g[1]][0]}, semana ${g[3]} de la temporada 2026, programado ${g[2]} (hora de Ciudad de México).
+Jugadores a revisar (usa EXACTAMENTE estos nombres):
+${names}
+1) La lista de jugadores se armó con estadísticas hasta la semana 14 y puede estar desactualizada: verifica cada uno con noticias de ESTA semana, no con tu memoria de temporadas pasadas. Indica su estatus ACTUAL: sano, cuestionable, dudoso o baja (lesionado, en reserva de lesionados, suspendido o que no jugará). Si ya NO está en el equipo (liberado, cambiado o retirado) usa "fuera_del_equipo". Si no hay información fiable, usa "desconocido" y no inventes nada. La nota debe ser breve (máx. 12 palabras, en español).
+2) Clima del partido: ${sede}. Si faltan 7 días o menos, da el pronóstico (tipo "pronostico"); si falta más, da el clima típico para esa ciudad en esa fecha (tipo "tipico"). Temperatura en °C, viento en km/h y si se espera lluvia o nieve; usa null si no lo encuentras.
+3) Ajuste de puntos por factores que NO están en la lista de jugadores: lesiones de línea ofensiva, defensa o entrenadores clave, descanso, racha reciente, lo que se juegan en la temporada, enfrentamientos recientes. Da un número entre -4 y 4 para cada equipo (positivo = ventaja extra para ese equipo, 0 si no hay nada relevante) y una frase de análisis en español (máx. 30 palabras). No uses momios, líneas de apuestas ni probabilidades de casas de apuestas, ni la opinión popular; juzga solo por hechos del rendimiento y la situación de los equipos.
+4) Agregar jugadores que falten: si el quarterback titular real de este partido no está en la lista, agrégalo; agrega también hasta 2 corredores, receptores o tight ends relevantes y sanos por equipo que falten. Para cada uno da su promedio de la temporada 2026 en yardas por juego (por pase si es QB, terrestres si es RB, recibidas si es WR o TE) basado en estadísticas reales que encuentres. No agregues a nadie sin estadística confirmada ni a jugadores que no estén en el equipo.
+Responde SOLO con este JSON, sin texto extra: {"jugadores":[{"nombre":"","estatus":"sano|cuestionable|dudoso|baja|fuera_del_equipo|desconocido","nota":""}],"clima":{"tempC":null,"vientoKmh":null,"lluvia":null,"tipo":"pronostico|tipico"},"ajuste_puntos":{"${g[0]}":0,"${g[1]}":0},"analisis":"","agregar":[{"equipo":"","nombre":"","pos":"QB|RB|WR|TE","yardas_por_juego":0,"estatus":"sano","nota":""}],"fuentes":[{"titulo":"","url":""}]}`;
+ try{
+  const v=await SM.json(prompt,{webSearch:true,signal:my.signal,cache:false});
+  const {n,src}=applyNFL(gi,v);
+  st.ai={state:"done",when:new Date().toLocaleString("es-MX",{dateStyle:"medium",timeStyle:"short"}),n,src};
+ }catch(e){
+  if(e?.name=="AbortError"||my.signal.aborted){st.ai={state:"idle"};return}
+  const m=e?.code=="not_granted"?"No diste permiso a la IA; ajusta las lesiones manualmente o pulsa Actualizar con IA.":e?.code=="rate_limited"?"Demasiadas consultas seguidas; espera un momento y vuelve a intentar.":"No se pudo actualizar con IA; ajusta las lesiones manualmente.";
+  st.ai={state:"error",msg:m};
+ }
+ if(cur==gi)render(gi)}
+function close(){$("#ov").classList.remove("on");ctrl?.abort();if(cur!=null&&S[cur]?.ai.state=="loading")S[cur].ai={state:"idle"};cur=null;renderGrid()}
+function open(i){const st=initS(i);cur=i;render(i);$("#ov").classList.add("on");$("#ov").scrollTop=0;if(SM&&!st.auto)refresh(i)}
+$("#ov").onclick=e=>{if(e.target.id=="ov")close()};
+addEventListener("hashchange",()=>{fromHash();renderTabs();renderGrid()});
+fromHash();renderTabs();renderGrid();
+</script>
+<script>
+(()=>{
+// ===== Datos base NBA: [nombre, ORtg, DRtg, ritmo, partidos] (Basketball Reference, 16-17 dic 2026)
+const NB={ATL:["Atlanta Hawks",113.0,111.0,100.6,25],BOS:["Boston Celtics",117.3,107.6,95.6,27],BKN:["Brooklyn Nets",114.0,119.6,96.8,26],CHA:["Charlotte Hornets",109.4,115.3,93.7,25],CHI:["Chicago Bulls",113.8,117.6,100.3,26],CLE:["Cleveland Cavaliers",116.2,118.5,98.9,27],DAL:["Dallas Mavericks",115.5,113.9,98.2,25],DEN:["Denver Nuggets",116.7,117.1,98.1,24],DET:["Detroit Pistons",114.2,110.3,96.1,26],GSW:["Golden State Warriors",114.9,115.4,98.1,26],HOU:["Houston Rockets",121.5,112.9,97.1,27],IND:["Indiana Pacers",114.1,114.0,99.8,26],LAC:["LA Clippers",109.8,116.5,97.9,25],LAL:["Los Angeles Lakers",118.5,113.1,98.6,26],MEM:["Memphis Grizzlies",118.8,111.4,97.4,28],MIA:["Miami Heat",117.2,115.0,100.7,26],MIL:["Milwaukee Bucks",111.0,121.7,99.2,28],MIN:["Minnesota Timberwolves",116.0,107.7,99.6,28],NOP:["New Orleans Pelicans",112.4,117.9,99.8,28],NYK:["New York Knicks",114.3,111.2,95.4,27],OKC:["Oklahoma City Thunder",115.5,112.6,98.0,26],ORL:["Orlando Magic",113.9,114.0,95.7,25],PHI:["Philadelphia 76ers",113.9,115.0,97.7,27],PHX:["Phoenix Suns",115.8,117.3,97.1,26],POR:["Portland Trail Blazers",114.8,111.9,99.1,26],SAC:["Sacramento Kings",107.0,119.3,99.2,25],SAS:["San Antonio Spurs",118.3,107.9,98.0,28],TOR:["Toronto Raptors",115.6,115.3,96.4,26],UTA:["Utah Jazz",109.7,116.1,99.6,28],WAS:["Washington Wizards",111.0,118.0,97.5,27]};
+// jugadores: [nombre, partidos, min, pts, reb, ast, estatus inicial, nota]
+const NBP={
+ATL:[["Nickeil Alexander-Walker",25,31.8,20.3,3.3,2.8],["Jalen Johnson",21,33.0,19.7,8.9,6.2,3,"Tobillo; fuera al menos 10-14 días (desde 14 dic)"],["CJ McCollum",14,26.4,14.5,3.1,3.9,3,"Pantorrilla; fuera 10-14 días más"],["Onyeka Okongwu",25,30.8,14.3,7.9,2.6],["Aaron Wiggins",25,26.2,14.2,3.4,2.2],["Dyson Daniels",25,32.3,9.4,8.2,5.7]],
+BOS:[["Jayson Tatum",23,35.0,26.7,7.2,6.9],["Paul George",21,30.2,18.2,5.1,4.0,1,"Rodilla; día a día"],["Neemias Queta",24,23.7,10.8,7.3,2.0]],
+BKN:[["Julius Randle",25,33.9,22.7,6.3,4.4],["Mikel Brown Jr.",21,25.6,14.2,2.1,4.0],["Nolan Traoré",14,22.3,12.9,1.6,2.7,3,"Isquiotibial; fuera 8-10 semanas"],["Egor Dëmin",19,22.3,10.6,2.1,3.0],["Danny Wolf",20,23.9,9.6,5.7,2.2]],
+CHA:[["Brandon Miller",22,31.8,19.5,4.4,2.8],["Coby White",17,25.6,17.9,2.6,4.5],["Naz Reid",24,32.5,17.1,8.5,2.3],["Grayson Allen",20,27.9,14.3,3.2,3.0],["Moussa Diabaté",21,30.6,10.5,10.7,2.3]],
+CHI:[["Norman Powell",15,29.6,21.3,2.7,2.3],["Caleb Wilson",10,30.8,18.9,6.2,1.9,3,"Mano; reevaluación en ~2 semanas"],["Matas Buzelis",25,28.4,15.7,4.9,1.9],["Jalen Smith",22,25.5,12.9,7.6,2.4],["Josh Giddey",23,28.7,10.7,6.3,8.9]],
+CLE:[["Donovan Mitchell",25,33.9,25.5,4.5,5.2],["James Harden",24,33.7,18.9,4.6,6.5],["Evan Mobley",15,31.9,16.1,7.5,3.5],["Jarrett Allen",23,28.1,12.8,8.4,1.7],["Meleek Thomas",21,22.5,12.0,2.6,1.8]],
+DAL:[["Cooper Flagg",23,34.6,25.7,6.6,7.2],["Kyrie Irving",19,31.4,20.2,3.7,5.0,1,"Rodilla; día a día"],["P.J. Washington",22,30.5,14.0,6.7,1.2,3,"Dedo; fuera al menos una semana"],["Daniel Gafford",24,23.7,10.3,6.0,2.0],["Naji Marshall",21,22.6,9.6,2.5,3.1]],
+DEN:[["Jamal Murray",23,36.1,25.6,4.3,5.1],["Nikola Jokić",24,36.3,24.1,10.4,8.8],["Cameron Johnson",21,28.1,12.2,3.3,2.5],["Aaron Gordon",23,28.2,10.0,4.9,2.4]],
+DET:[["Cade Cunningham",15,34.8,24.2,5.1,8.3,3,"Rodilla; fuera al menos 2 semanas más"],["Duncan Robinson",18,29.9,15.6,1.9,2.1],["Daniss Jenkins",25,31.5,15.0,3.4,4.4],["Isaiah Joe",15,25.9,14.2,2.5,3.0,1,"Enfermedad; día a día"],["John Collins",25,25.6,12.2,5.2,0.8],["Ausar Thompson",24,30.0,11.1,8.3,5.6]],
+GSW:[["Stephen Curry",14,27.4,29.4,3.4,3.8,1,"Codo; día a día"],["Yaxel Lendeborg",25,32.1,19.2,7.6,4.0],["Brandin Podziemski",23,33.0,16.3,4.9,3.9],["De'Anthony Melton",24,23.3,10.0,3.8,3.2,1,"Rodilla; día a día"]],
+HOU:[["Alperen Şengün",23,33.3,22.4,9.0,7.5],["Kevin Durant",26,33.5,21.7,5.2,4.0],["Amen Thompson",25,33.1,17.4,7.2,3.2],["Jabari Smith Jr.",26,32.7,15.5,6.3,2.0],["Fred VanVleet",21,29.8,12.5,2.6,5.9]],
+IND:[["Pascal Siakam",24,31.5,22.4,5.6,3.5],["Tyrese Haliburton",7,27.9,20.9,3.6,8.0,1,"Molestia en la pierna; día a día"],["Kelly Oubre Jr.",23,26.0,12.7,3.7,1.1],["Aaron Nesmith",22,28.8,12.1,3.7,2.4],["Ivica Zubac",20,25.8,11.9,10.3,2.0]],
+LAC:[["Darius Garland",24,32.6,20.1,2.1,6.8],["Brandon Ingram",8,32.8,18.8,5.5,5.3,1,"Solo 8 partidos jugados; estatus por confirmar"],["Rui Hachimura",21,30.2,14.4,6.3,1.7],["Brook Lopez",24,24.3,13.2,5.2,1.8],["Derrick Jones Jr.",23,28.1,11.0,4.5,1.2]],
+LAL:[["Luka Dončić",21,36.5,35.9,6.8,7.9],["Austin Reaves",19,36.1,24.8,3.7,4.9],["Walker Kessler",24,31.9,12.8,11.1,2.0],["Quentin Grimes",23,29.1,12.7,3.0,3.0]],
+MEM:[["Ty Jerome",19,29.2,21.9,3.4,4.8,3,"Isquiotibial; fuera al menos 3 semanas"],["Cedric Coward",26,29.4,17.1,8.0,3.5],["Cameron Boozer",16,30.9,16.6,9.2,5.3,3,"Tobillo; reevaluación en 4 semanas"],["Jerami Grant",17,22.2,10.8,1.8,1.8],["Jaylen Wells",27,25.8,10.6,3.3,1.3]],
+MIA:[["Giannis Antetokounmpo",23,32.2,27.9,12.7,5.4],["Bam Adebayo",25,33.1,19.2,8.6,3.6],["Davion Mitchell",25,35.4,15.7,2.4,8.8],["Klay Thompson",24,24.6,14.4,1.9,2.3],["Pelle Larsson",21,27.8,10.7,3.0,3.1]],
+MIL:[["Tyler Herro",25,31.8,21.2,4.1,4.7],["Jaime Jaquez Jr.",24,27.7,14.8,5.0,3.0,1,"Tobillo; día a día"],["Kyle Kuzma",23,27.4,12.7,5.0,2.3,1,"Aductor; día a día"],["Brayden Burries",27,23.5,12.0,5.6,2.7],["Ryan Rollins",25,25.2,11.5,4.2,4.1]],
+MIN:[["Anthony Edwards",4,33.8,33.3,4.8,3.5,3,"Artroscopia de rodilla; sin fecha de regreso"],["Ayo Dosunmu",27,32.8,18.2,4.1,3.6],["LaMelo Ball",20,28.5,17.9,4.4,5.8],["Jaden McDaniels",26,33.9,17.3,6.7,4.0],["Jonathan Kuminga",26,31.9,14.0,5.5,2.7]],
+NOP:[["Zion Williamson",24,33.4,23.2,5.7,3.1],["Michael Porter Jr.",2,33.5,20.5,4.5,1.0,1,"Solo 2 partidos jugados; estatus por confirmar"],["Jeremiah Fears",27,30.5,15.3,4.5,5.4],["Saddiq Bey",27,29.5,14.2,4.4,2.6],["Derik Queen",27,22.1,12.2,7.1,2.1]],
+NYK:[["Jalen Brunson",26,35.1,25.3,3.0,5.9],["Karl-Anthony Towns",24,32.6,21.5,13.2,4.0],["OG Anunoby",20,33.5,16.5,5.6,2.2],["Landry Shamet",26,28.4,11.4,2.3,1.9],["Mikal Bridges",26,29.3,11.1,3.7,2.8]],
+OKC:[["Shai Gilgeous-Alexander",24,34.4,31.3,4.2,5.2],["Ajay Mitchell",23,29.7,17.4,3.6,3.9],["Jared McCain",25,28.4,14.6,3.0,1.6],["Aday Mara",20,23.1,10.7,8.0,2.0],["Chet Holmgren",3,30.0,12.0,9.3,1.3,3,"Desgarro de tendón rotuliano; fuera 8-10 semanas"]],
+ORL:[["Franz Wagner",23,35.6,24.7,6.7,7.7,3,"Tobillo; fuera 7-10 días (desde 12 dic)"],["Desmond Bane",23,34.3,18.8,3.6,3.0],["Tristan Da Silva",22,29.9,14.5,3.7,1.6],["Anthony Black",20,31.3,14.1,5.2,5.4],["Wendell Carter Jr.",24,31.9,12.2,8.8,1.5],["Paolo Banchero",2,34.0,24.5,6.5,7.5,3,"Tobillo; sin fecha de regreso"]],
+PHI:[["Tyrese Maxey",26,35.1,24.3,3.3,5.3],["Jaylen Brown",16,33.2,21.4,6.0,3.4,1,"Isquiotibial; cuestionable"],["Joel Embiid",20,31.9,19.6,9.1,4.5],["LeBron James",21,32.6,17.5,6.4,6.4],["Anfernee Simons",27,22.2,9.7,1.6,1.1]],
+PHX:[["Devin Booker",25,35.0,24.8,2.6,5.0],["Dillon Brooks",25,29.8,17.4,3.5,2.4],["Miles Bridges",25,29.1,14.6,6.9,3.0],["Collin Gillespie",25,25.6,10.4,3.3,3.9,1,"Tobillo; día a día"]],
+POR:[["Deni Avdija",24,32.8,24.1,7.1,6.2],["Damian Lillard",18,29.9,20.9,3.2,4.2,3,"Pantorrilla; posible nuevo coágulo"],["Ja Morant",11,29.5,17.5,2.9,4.6],["Toumani Camara",26,31.4,12.8,4.3,1.6],["Scoot Henderson",26,25.1,11.8,2.7,2.0],["Donovan Clingan",26,27.4,11.3,11.1,2.2]],
+SAC:[["Darius Acuff Jr.",24,37.0,25.5,3.7,6.8],["Zach LaVine",17,32.9,20.3,4.0,2.6],["De'Andre Hunter",22,34.4,15.0,4.5,2.1],["Keegan Murray",16,31.8,11.4,4.9,1.6],["Precious Achiuwa",21,23.0,9.5,5.5,1.1]],
+SAS:[["Victor Wembanyama",25,31.6,32.4,12.4,3.2],["Dylan Harper",20,30.0,18.9,4.9,4.3],["Stephon Castle",26,31.5,17.8,5.6,6.7],["De'Aaron Fox",22,29.6,12.7,4.0,5.8,3,"Isquiotibial; fuera varias semanas"],["Devin Vassell",25,31.4,12.0,3.8,2.9],["Julian Champagnie",27,28.0,10.3,4.5,1.6]],
+TOR:[["Scottie Barnes",19,35.3,28.7,6.9,5.7],["RJ Barrett",16,33.1,20.3,5.9,4.3],["Immanuel Quickley",22,32.5,16.9,4.0,7.3],["Kawhi Leonard",2,26.0,19.5,7.5,1.5,3,"Rodilla; sin fecha de regreso"],["Ja'Kobe Walter",25,31.2,11.1,3.8,2.0],["Jakob Poeltl",23,26.2,10.1,7.5,1.8]],
+UTA:[["Keyonte George",26,34.3,21.0,3.8,6.7],["Lauri Markkanen",11,30.4,17.8,6.2,1.6],["Darryn Peterson",27,30.6,15.6,4.0,3.9,3,"Ingle; fuera 1-2 semanas (desde 15 dic)"],["Jaren Jackson Jr.",5,24.2,15.6,4.8,2.0,1,"Solo 5 partidos jugados; estatus por confirmar"],["Ace Bailey",27,30.6,14.1,5.7,1.9],["Jaxson Hayes",23,23.6,10.0,6.5,1.7]],
+WAS:[["Anthony Davis",23,34.4,24.5,10.9,2.6],["Trae Young",26,34.0,17.5,2.6,8.8],["Kyshawn George",26,33.7,17.3,5.0,4.4],["AJ Dybantsa",22,34.5,17.0,7.5,3.0],["Alex Sarr",25,26.4,10.3,6.0,1.6]]};
+// ===== Datos base NHL: [nombre, PJ, GF, GC] (Hockey Reference, 17 dic 2026)
+const NH={ANA:["Anaheim Ducks",36,133,134],BOS:["Boston Bruins",33,115,100],BUF:["Buffalo Sabres",34,108,113],CGY:["Calgary Flames",35,88,125],CAR:["Carolina Hurricanes",33,138,69],CHI:["Chicago Blackhawks",34,83,132],COL:["Colorado Avalanche",34,131,94],CBJ:["Columbus Blue Jackets",32,83,103],DAL:["Dallas Stars",32,100,83],DET:["Detroit Red Wings",33,85,105],EDM:["Edmonton Oilers",36,130,100],FLA:["Florida Panthers",35,115,101],LA:["Los Angeles Kings",31,91,101],MIN:["Minnesota Wild",36,126,92],MTL:["Montreal Canadiens",35,101,104],NSH:["Nashville Predators",34,110,105],NJ:["New Jersey Devils",34,141,97],NYI:["New York Islanders",34,98,99],NYR:["New York Rangers",35,99,108],OTT:["Ottawa Senators",36,116,97],PHI:["Philadelphia Flyers",36,96,116],PIT:["Pittsburgh Penguins",34,105,116],SJ:["San Jose Sharks",38,110,145],SEA:["Seattle Kraken",32,109,114],STL:["St. Louis Blues",35,113,116],TB:["Tampa Bay Lightning",33,104,101],TOR:["Toronto Maple Leafs",35,103,117],UTA:["Utah Mammoth",36,120,122],VAN:["Vancouver Canucks",37,96,162],VGK:["Vegas Golden Knights",35,122,107],WSH:["Washington Capitals",31,115,103],WPG:["Winnipeg Jets",36,111,114]};
+// porteros: [nombre, % de salvadas, aperturas, estatus, nota]
+const NHG={ANA:[["Lukas Dostal",.847,17],["Ville Husso",.867,11]],BOS:[["Jeremy Swayman",.891,24],["Michael DiPietro",.920,9]],BUF:[["Ukko-Pekka Luukkonen",.886,19],["Colten Ellis",.875,11]],CGY:[["Dustin Wolf",.878,18],["Devin Cooley",.898,16]],CAR:[["Pyotr Kochetkov",.913,20],["Brandon Bussi",.905,13]],CHI:[["Spencer Knight",.884,26]],COL:[["Mackenzie Blackwood",.906,19],["Scott Wedgewood",.892,11]],CBJ:[["Cam Talbot",.898,16],["Jet Greaves",.890,16]],DAL:[["Jake Oettinger",.908,25],["Casey DeSmith",.875,7]],DET:[["John Gibson",.861,17],["Daniil Tarasov",.894,14]],EDM:[["Devon Levi",.903,21],["Tristan Jarry",.911,13]],FLA:[["Jacob Markstrom",.903,21],["Akira Schmid",.885,13]],LA:[["Darcy Kuemper",.890,20],["Anton Forsberg",.904,11]],MIN:[["Jesper Wallstedt",.910,29]],MTL:[["Jacob Fowler",.907,21],["Jakub Dobes",.872,14]],NSH:[["Juuse Saros",.907,25],["Justus Annunen",.868,8]],NJ:[["Connor Hellebuyck",.911,18],["Jake Allen",.876,12]],NYI:[["Ilya Sorokin",.917,23],["Semyon Varlamov",.896,11]],NYR:[["Dylan Garand",.903,19],["Igor Shesterkin",.927,5,0,"Solo 5 aperturas; verificar quién es el titular"],["Joonas Korpisalo",.893,10]],OTT:[["Linus Ullmark",.932,21],["Samuel Ersson",.881,11]],PHI:[["Joseph Woll",.894,21],["Dan Vladar",.880,15,3,"Tren inferior; fuera 2-4 semanas (desde 9 dic)"]],PIT:[["Arturs Silovs",.880,20],["Sergei Murashov",.893,14]],SJ:[["Yaroslav Askarov",.887,25],["Alex Nedeljkovic",.878,13]],SEA:[["Joey Daccord",.874,15],["Philipp Grubauer",.899,14]],STL:[["Joel Hofer",.918,25],["Jordan Binnington",.848,10]],TB:[["Andrei Vasilevskiy",.897,25],["Dennis Hildeby",.867,8]],TOR:[["Anthony Stolarz",.909,17],["Sergei Bobrovsky",.881,18]],UTA:[["Karel Vejmelka",.883,23],["Sebastian Cossa",.870,13]],VAN:[["Leevi Merilainen",.876,23],["Kevin Lankinen",.837,12]],VGK:[["Adin Hill",.898,17],["Carter Hart",.883,18]],WSH:[["Logan Thompson",.891,24],["Charlie Lindgren",.849,6]],WPG:[["Stuart Skinner",.891,23]]};
+// jugadores clave: [nombre, PJ, goles, puntos, estatus, nota]
+const NHS={ANA:[["Cutter Gauthier",34,28,41],["Mikael Granlund",34,9,37],["Beckett Sennecke",31,17,36],["Jackson LaCombe",35,2,36]],BOS:[["David Pastrňák",27,11,33],["Morgan Geekie",33,11,31],["JJ Peterka",33,10,26]],BUF:[["Tage Thompson",34,20,36],["Zach Benson",32,9,33],["Jack Quinn",34,17,32],["Rasmus Dahlin",31,8,27]],CGY:[["Joel Farabee",35,12,28]],CAR:[["Sebastian Aho",33,18,45],["Jackson Blake",33,14,36],["Logan Stankoven",32,13,30],["Andrei Svechnikov",31,15,27]],CHI:[["Roman Kantserov",34,15,25]],COL:[["Artturi Lehkonen",33,20,32],["Cale Makar",29,7,32],["Martin Nečas",29,12,31],["Nathan MacKinnon",20,10,30,1,"Solo 20 de 34 partidos; estatus por confirmar"]],CBJ:[["Zach Werenski",32,8,28],["Kent Johnson",32,10,27],["Charlie Coyle",32,9,22]],DAL:[["Mikko Rantanen",32,17,42],["Jason Robertson",32,17,41],["Wyatt Johnston",30,13,34]],DET:[["Lucas Raymond",33,12,32],["Alex DeBrincat",33,11,24],["Viktor Arvidsson",33,10,24]],EDM:[["Connor McDavid",36,22,75],["Leon Draisaitl",36,29,60],["Evan Bouchard",36,13,52]],FLA:[["Matthew Tkachuk",33,8,40,2,"Tren superior; podría volver el sábado 19"],["Brady Tkachuk",35,17,34],["Seth Jones",35,6,33],["Sam Reinhart",35,15,32]],LA:[["Artemi Panarin",27,13,33],["Alex Laferriere",31,11,28],["Adrian Kempe",30,9,24]],MIN:[["Kirill Kaprizov",34,21,52],["Matt Boldy",36,16,39],["Quinn Hughes",30,8,38]],MTL:[["Lane Hutson",35,6,32],["Nick Suzuki",29,12,31],["Cole Caufield",35,13,24]],NSH:[["Filip Forsberg",34,12,38],["Steven Stamkos",34,18,38],["Roman Josi",34,8,35]],NJ:[["Jack Hughes",34,16,48],["Nico Hischier",34,17,33],["Arseny Gritsyuk",34,14,31]],NYI:[["Bo Horvat",33,13,29],["Matthew Schaefer",33,9,28],["Simon Holmström",33,11,22]],NYR:[["Adam Fox",33,3,34],["Alexis Lafrenière",34,12,32],["J.T. Miller",34,9,31],["Mika Zibanejad",33,11,30]],OTT:[["Tim Stützle",36,19,41],["Drake Batherson",36,13,25],["Shane Pinto",36,14,25]],PHI:[["Matvei Michkov",33,15,26]],PIT:[["Evgeni Malkin",30,11,31],["Erik Karlsson",34,4,29],["Sidney Crosby",34,10,24]],SJ:[["Macklin Celebrini",35,15,50],["Will Smith",37,14,29],["Ivar Stenberg",37,14,29]],SEA:[["Brandon Montour",31,8,26],["Jordan Eberle",32,12,25],["Matty Beniers",32,11,24]],STL:[["Robert Thomas",33,6,36],["Jimmy Snuggerud",32,20,30],["Dylan Holloway",35,11,25]],TB:[["Jake Guentzel",33,16,36],["Nikita Kucherov",26,10,33],["Brandon Hagel",22,13,25],["Brayden Point",30,7,24]],TOR:[["Auston Matthews",35,16,38],["William Nylander",35,12,27],["Jack Roslovic",32,11,26]],UTA:[["Clayton Keller",35,8,38],["Logan Cooley",32,17,37],["Mikhail Sergachev",28,7,26,3,"Tren inferior; en reserva de lesionados"],["Dylan Guenther",30,10,23]],VAN:[["Brock Boeser",36,8,31],["Elias Pettersson",26,7,25],["Filip Hronek",36,3,24]],VGK:[["Jack Eichel",34,13,42],["Mitch Marner",32,6,38],["Mark Stone",30,13,29]],WSH:[["Cole Hutson",31,14,32],["Ryan Leonard",31,12,28],["Alex Tuch",31,16,25]],WPG:[["Kyle Connor",36,25,44],["Mark Scheifele",36,13,41],["Cole Perfetti",36,11,27]]};
+// ===== Calendario (hora de Ciudad de México): [visitante, local, hora, sede neutral]
+const SCH={nba:{
+"2026-12-17":[["POR","IND","6:00 PM"],["DAL","PHI","6:00 PM"],["ATL","DEN","8:00 PM"]],
+"2026-12-18":[["GSW","TOR","6:00 PM"],["NYK","WAS","6:00 PM"],["OKC","CHA","6:00 PM"],["ORL","BKN","6:30 PM"],["UTA","BOS","6:30 PM"],["CLE","DET","6:30 PM"],["SAC","NOP","7:00 PM"],["LAL","MIN","7:00 PM"],["HOU","MEM","7:00 PM"],["LAC","MIA","7:00 PM"],["PHX","MIL","7:00 PM"],["CHI","SAS","7:00 PM"]],
+"2026-12-19":[["POR","CHA","5:00 PM"],["ORL","ATL","6:00 PM"],["CHI","DAL","7:00 PM"],["LAL","DEN","8:00 PM"]],
+"2026-12-20":[["WAS","BKN","2:00 PM"],["HOU","TOR","2:30 PM"],["PHX","MEM","3:00 PM"],["UTA","CLE","5:00 PM"],["SAC","MIA","5:00 PM"],["OKC","ATL","6:00 PM"],["SAS","NOP","6:00 PM"],["DET","BOS","7:00 PM"],["GSW","MIL","7:00 PM"],["IND","LAC","9:00 PM"]],
+"2026-12-21":[["PHI","CHA","6:00 PM"],["NYK","CLE","6:00 PM"],["SAC","ORL","6:00 PM"],["POR","BKN","6:30 PM"],["CHI","MIA","6:30 PM"],["PHX","MIN","7:00 PM"],["MEM","NOP","7:00 PM"],["MIL","SAS","7:00 PM"],["IND","LAL","9:00 PM"],["DEN","LAC","9:30 PM"]],
+"2026-12-22":[["TOR","WAS","6:00 PM"],["DET","OKC","7:00 PM"],["DAL","GSW","9:30 PM"]],
+"2026-12-23":[["DET","ATL","6:00 PM"],["CHA","ORL","6:00 PM"],["CLE","WAS","6:00 PM"],["POR","BOS","6:30 PM"],["SAS","BKN","6:30 PM"],["CHI","MIA","6:30 PM"],["UTA","NYK","6:30 PM"],["HOU","PHI","6:30 PM"],["TOR","MEM","7:00 PM"],["MIN","MIL","7:00 PM"],["OKC","NOP","7:00 PM"],["IND","PHX","8:00 PM"],["DEN","LAL","9:00 PM"],["DAL","SAC","9:00 PM"],["GSW","LAC","9:30 PM"]]},
+nhl:{
+"2026-12-17":[["LA","PIT","6:00 PM"],["SEA","CBJ","6:00 PM"],["CGY","TB","6:00 PM"],["STL","BOS","6:00 PM"],["DET","WSH","6:00 PM"],["TOR","NJ","6:30 PM"],["DAL","EDM","7:00 PM"],["CAR","UTA","8:00 PM"]],
+"2026-12-18":[["CHI","OTT","12:00 PM","Düsseldorf, Alemania"],["DET","PHI","6:00 PM"],["SEA","PIT","6:00 PM"],["NSH","NYR","6:00 PM"],["MTL","BUF","6:30 PM"],["ANA","MIN","7:00 PM"],["CAR","COL","8:00 PM"],["NYI","VGK","9:00 PM"]],
+"2026-12-19":[["BOS","NJ","11:00 AM"],["CGY","FLA","12:00 PM"],["UTA","EDM","2:30 PM"],["DAL","WPG","6:00 PM"],["MTL","MIN","6:00 PM"],["TB","TOR","6:00 PM"],["STL","WSH","6:00 PM"],["LA","CBJ","6:00 PM"],["SJ","VAN","9:00 PM"]],
+"2026-12-20":[["OTT","CHI","7:00 AM","Düsseldorf, Alemania"],["PHI","BOS","12:00 PM"],["TB","DET","4:00 PM"],["DAL","WPG","4:00 PM"],["LA","BUF","5:00 PM"],["NSH","NJ","6:00 PM"],["ANA","EDM","6:00 PM"],["NYR","NYI","6:00 PM"],["SEA","COL","7:00 PM"]],
+"2026-12-21":[["WSH","TOR","1:00 PM"],["STL","FLA","6:00 PM"],["CBJ","PHI","6:00 PM"],["UTA","VAN","8:00 PM"],["CAR","VGK","9:00 PM"]],
+"2026-12-22":[["NJ","NYR","6:00 PM"],["STL","TB","6:00 PM"],["MTL","CBJ","6:00 PM"],["BOS","NYI","6:00 PM"],["BUF","PIT","6:00 PM"],["TOR","DET","6:00 PM"],["LA","MIN","7:00 PM"],["CGY","DAL","7:00 PM"],["WPG","NSH","7:00 PM"],["VGK","ANA","8:30 PM"],["SJ","SEA","8:30 PM"]]}};
+// equipos que jugaron el 16 dic (para detectar partidos en días seguidos)
+const PREV={nba:{"2026-12-16":["LAC","CHA","PHX","DET","CLE","ORL","GSW","IND","WAS","BOS","DAL","BKN","SAS","TOR","NYK","NOP","MIA","MEM","SAC","OKC","UTA","CHI","MIL","HOU","LAL","MIN"]},nhl:{"2026-12-16":["NYR","PHI","NYI","COL","VAN","ANA","SJ","VGK"]}};
+const SEV=[0,.3,.7,1],LBL2=["Sano","Cuestionable","Dudoso","Baja"],MAP2={sano:0,cuestionable:1,dudoso:2,baja:3};
+const DIAS=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"],MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const dl=d=>{const[y,m,dd]=d.split("-").map(Number);return DIAS[new Date(Date.UTC(y,m-1,dd)).getUTCDay()]+" "+dd+" "+MES[m-1]};
+const TN=(l,t)=>(l=="nba"?NB:NH)[t][0];
+const games={nba:[],nhl:[]};
+Object.keys(SCH).forEach(l=>Object.keys(SCH[l]).forEach(d=>SCH[l][d].forEach(x=>games[l].push({lg:l,d,a:x[0],h:x[1],t:x[2],neu:x[3]||"",id:l+"-"+d+"-"+x[0]+"-"+x[1]}))));
+function played(l,d,t){const dt=new Date(d+"T12:00:00Z");dt.setUTCDate(dt.getUTCDate()-1);const p=dt.toISOString().slice(0,10);
+ if(PREV[l][p])return PREV[l][p].includes(t);return(SCH[l][p]||[]).some(x=>x[0]==t||x[1]==t)}
+const S2={};let lg="nfl",cur2=null,ctrl2=null;const day={nba:null,nhl:null};
+function st2(g){if(!S2[g.id]){const s={inj:{},note:{},extra:{},extraG:{},gone:{},adj:{},why:"",gk:{},ai:{state:"idle"}};const nba=g.lg=="nba",P=nba?NBP:NHS,ii=nba?6:4;
+ [g.a,g.h].forEach(t=>{(P[t]||[]).forEach(p=>{const k=t+"|"+p[0];s.inj[k]=p[ii]||0;if(p[ii+1])s.note[k]=p[ii+1]});
+  if(!nba){const gl=NHG[t]||[];gl.forEach(x=>{const k=t+"|"+x[0];s.inj[k]=x[3]||0;if(x[4])s.note[k]=x[4]});
+   const ok=gl.filter(x=>(x[3]||0)<3);s.gk[t]=ok.length?((played("nhl",g.d,t)&&ok[1])?ok[1][0]:ok[0][0]):""}});
+ S2[g.id]=s}return S2[g.id]}
+const roster=(g,t)=>{const s=st2(g),P=g.lg=="nba"?NBP:NHS;return(P[t]||[]).filter(p=>!s.gone[t+"|"+p[0]]).concat(s.extra[t]||[])};
+const goalies=(g,t)=>{const s=st2(g);return(NHG[t]||[]).filter(p=>!s.gone[t+"|"+p[0]]).concat(s.extraG[t]||[])};
+const avg=(o,i)=>{const v=Object.values(o);return v.reduce((a,x)=>a+x[i],0)/v.length};
+const nbO=avg(NB,1),nbD=avg(NB,2),nbP=avg(NB,3),nhG=Object.values(NH).reduce((a,x)=>a+x[2]/x[1],0)/32;
+// % de salvadas promedio de la liga (ponderado por aperturas)
+const SVL=(()=>{let a=0,b=0;Object.values(NHG).forEach(l=>l.forEach(x=>{a+=x[1]*x[2];b+=x[2]}));return a/b})();
+// a mitad de diciembre las eficiencias aún tienen ruido: se encogen 25% hacia el promedio de la liga
+const rO=t=>nbO+.75*(NB[t][1]-nbO),rD=t=>nbD+.75*(NB[t][2]-nbD);
+// ===== Modelo NBA
+function nbaFc(g){const s=st2(g),A=NB[g.a],H=NB[g.h],pace=H[3]*A[3]/nbP;
+ const lost=t=>roster(g,t).reduce((a,p)=>a+p[3]*SEV[s.inj[t+"|"+p[0]]||0]*.25*Math.min(1,p[1]/NB[t][4]),0);
+ const b2bH=played("nba",g.d,g.h),b2bA=played("nba",g.d,g.a);
+ const ph=(rO(g.h)+rD(g.a)-nbO)*pace/100+1.2-lost(g.h)-(b2bH?1.5:0)+(s.adj[g.h]||0);
+ const pa=(rO(g.a)+rD(g.h)-nbO)*pace/100-1.2-lost(g.a)-(b2bA?1.5:0)+(s.adj[g.a]||0);
+ const m=ph-pa,pH=100/(1+Math.exp(-m/6.9));let sH=Math.round(ph),sA=Math.round(pa);if(sH==sA){if(m>=0)sH++;else sA++}
+ return{ph,pa,m,pH,win:m>=0?g.h:g.a,pw:m>=0?pH:100-pH,pace,b2bH,b2bA,tot:ph+pa,sH,sA}}
+function nbaPl(g,f){const s=st2(g),out=[];
+ [[g.a,g.h,false],[g.h,g.a,true]].forEach(([t,o,home])=>{const R=roster(g,t),k=p=>t+"|"+p[0],ij=p=>s.inj[k(p)]||0;
+  const lostRaw=R.reduce((a,p)=>a+p[3]*SEV[ij(p)]*Math.min(1,p[1]/NB[t][4]),0);
+  const sumAct=R.reduce((a,p)=>a+p[3]*(1-SEV[ij(p)]),0)||1;
+  const dF=rD(o)/nbD,pF=f.pace/NB[t][3],b2b=home?f.b2bH:f.b2bA,blow=Math.abs(f.m)>12?.95:1;
+  R.forEach(p=>{const i=ij(p);if(i==3){out.push({t,p,out:1,i});return}
+   const share=p[3]*(1-SEV[i])/sumAct,boost=1+lostRaw*.5*share/Math.max(p[3],1);
+   const base=pF*blow*(b2b?.97:1)*(home?1.01:.99)*(1-SEV[i]*.5);
+   out.push({t,p,i,pts:p[3]*base*dF*boost,reb:p[4]*base*(1+(boost-1)*.5),ast:p[5]*base*(1+(boost-1)*.5)})})});
+ return out}
+const line=v=>Math.floor(v)+.5;
+function nbaPicks(pl){const c=[];pl.forEach(x=>{if(x.out||x.i>=2)return;[["pts",3,"pts",9.5],["reb",4,"reb",4.5],["ast",5,"ast",3.5]].forEach(([k,ix,lab,min])=>{const ln=line(x.p[ix]);if(ln<min)return;const d=x[k]-ln;c.push({x,lab,ln,pr:x[k],d,sc:Math.abs(d)/Math.sqrt(ln+1)})})});
+ return c.sort((a,b)=>b.sc-a.sc).slice(0,4)}
+// ===== Modelo NHL (Poisson)
+const fact=n=>{let r=1;for(let i=2;i<=n;i++)r*=i;return r};
+const pois=(l,k)=>Math.exp(-l)*l**k/fact(k);
+function nhlFc(g){const s=st2(g),gf=t=>NH[t][2]/NH[t][1],ga=t=>NH[t][3]/NH[t][1];
+ const sv=t=>{const x=goalies(g,t).find(x=>x[0]==s.gk[t]);return x?x[1]:SVL};
+ const gaAdj=t=>.5*ga(t)+.5*nhG*(1-sv(t))/(1-SVL);
+ const lost=t=>roster(g,t).reduce((a,p)=>a+SEV[s.inj[t+"|"+p[0]]||0]*Math.min(1,p[1]/NH[t][1])*(p[2]/p[1]*.35+(p[3]-p[2])/p[1]*.08),0);
+ const b2bH=played("nhl",g.d,g.h),b2bA=played("nhl",g.d,g.a),neu=!!g.neu;
+ let lh=gf(g.h)*gaAdj(g.a)/nhG+(neu?0:.1)-lost(g.h)-(b2bH?.1:0)+(b2bA?.1:0)+(s.adj[g.h]||0);
+ let la=gf(g.a)*gaAdj(g.h)/nhG-(neu?0:.05)-lost(g.a)-(b2bA?.1:0)+(b2bH?.1:0)+(s.adj[g.a]||0);
+ lh=Math.max(.8,lh);la=Math.max(.8,la);
+ let hw=0,aw=0,tie=0;for(let i=0;i<=12;i++)for(let j=0;j<=12;j++){const p=pois(lh,i)*pois(la,j);if(i>j)hw+=p;else if(j>i)aw+=p;else tie+=p}
+ const pH=(hw+tie*(neu?.5:.52))/(hw+aw+tie)*100,tot=lh+la;
+ const over=x=>{let c=0;for(let k=0;k<=Math.floor(x);k++)c+=pois(tot,k);return 1-c};
+ let sH=Math.round(lh),sA=Math.round(la);if(sH==sA){if(pH>=50)sH++;else sA++}
+ const o55=over(5.5),o65=over(6.5);
+ const pick=o55>=.55?["MÁS",5.5,o55]:o55<=.45?["MENOS",5.5,1-o55]:o65<=.45?["MENOS",6.5,1-o65]:["MÁS",5.5,o55];
+ return{lh,la,pH,win:pH>=50?g.h:g.a,pw:Math.max(pH,100-pH),tot,o55,o65,pick,b2bH,b2bA,neu,sH,sA,sv}}
+const fcOf=g=>g.lg=="nba"?nbaFc(g):nhlFc(g);
+// ===== Vista
+const H1={nfl:"🏈 NFL · Proyección de yardas",nba:"🏀 NBA · Favorito y mejores selecciones",nhl:"🏒 NHL · Favorito y más/menos goles"};
+const SUB={nfl:"Elige una semana y un partido para ver el ganador proyectado y los jugadores con mejor rendimiento esperado. Al abrir un partido, una IA busca en la web las lesiones y el clima más recientes.",nba:"Elige un día y un partido para ver el ganador proyectado, el marcador estimado y las mejores selecciones de jugadores (puntos, rebotes y asistencias). Al abrir un partido, una IA verifica lesiones y alineaciones del día.",nhl:"Elige un día y un partido para ver el ganador proyectado, el total de goles esperado y la selección de más/menos goles. Al abrir un partido, una IA verifica lesiones y el portero titular."};
+const todayStr=()=>{try{return new Date().toLocaleDateString("en-CA")}catch(e){return new Date().toISOString().slice(0,10)}};
+function pickDay(l){const ds=Object.keys(SCH[l]).sort(),t=todayStr();return ds.find(d=>d>=t)||ds[ds.length-1]}
+function renderLgs(){const b=$("#lgs");b.innerHTML="";[["nfl","🏈 NFL"],["nba","🏀 NBA"],["nhl","🏒 NHL"]].forEach(([k,lab])=>{const x=document.createElement("button");x.className="tab"+(k==lg?" on":"");x.textContent=lab;x.onclick=()=>{try{location.hash=k=="nfl"?"semana-"+wk:k}catch(e){}setLg(k)};b.appendChild(x)})}
+function setLg(l){lg=l;["nfl","nba","nhl"].forEach(x=>{const el=$("#v-"+x);if(el)el.hidden=x!=l});renderLgs();$("#h1").textContent=H1[l];$("#sub").textContent=SUB[l];
+ if(l!="nfl"){if(!day[l])day[l]=pickDay(l);renderDays(l);renderGrid2(l)}}
+function renderDays(l){const b=$("#"+l+"-days");b.innerHTML="";Object.keys(SCH[l]).sort().forEach(d=>{const x=document.createElement("button");x.className="tab"+(d==day[l]?" on":"");x.textContent=dl(d)+" ("+SCH[l][d].length+")";x.onclick=()=>{day[l]=d;renderDays(l);renderGrid2(l)};b.appendChild(x)})}
+function renderGrid2(l){const gr=$("#"+l+"-grid");gr.innerHTML="";const d=day[l],today=todayStr();
+ $("#"+l+"-info").textContent=dl(d)+" · "+SCH[l][d].length+" partidos · horarios en hora de Ciudad de México"+(d<today?" · día ya jugado":"");
+ games[l].filter(g=>g.d==d).forEach(g=>{const f=fcOf(g),b=document.createElement("button");b.className="g";b.onclick=()=>open2(g);
+  const extra=l=="nba"?`Total proyectado: ${f.tot.toFixed(0)} pts`:`Total: ${f.tot.toFixed(1)} goles · ${f.pick[0]} de ${f.pick[1]} (${(f.pick[2]*100).toFixed(0)}%)`;
+  b.innerHTML=`<div class="m">${esc(g.t)}${g.neu?" · "+esc(g.neu):""}</div><div class="t"><span>${TN(l,g.a)}</span><span class="m">@</span><span>${TN(l,g.h)}</span></div><div class="m">${extra}</div><div class="chip">🧠 Gana ${TN(l,f.win)} · ${f.pw.toFixed(0)}%</div> <div class="m">Ver análisis →</div>`;gr.appendChild(b)})}
+const selI=(s,k)=>`<select data-k="${esc(k)}">${LBL2.map((x,i)=>`<option value="${i}" ${(s.inj[k]||0)==i?"selected":""}>${x}</option>`).join("")}</select>`;
+function aiBanner(s){const ai=s.ai;return ai.state=="loading"?`<div class="ai">⏳ La IA está verificando lesiones, alineaciones y contexto del partido…</div>`
+ :ai.state=="done"?`<div class="ai">🤖 Actualizado por IA el ${esc(ai.when)} · ${ai.n} jugadores con reporte${ai.src.length?" · Fuentes: "+ai.src.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.titulo||x.title||"fuente")}</a>`).join(", "):""}</div>`
+ :ai.state=="error"?`<div class="ai">⚠️ ${esc(ai.msg)}</div>`:""}
+function factors(g,f){const l=g.lg,o=[];if(f.b2bH)o.push(TN(l,g.h)+" jugó ayer (segundo día seguido)");if(f.b2bA)o.push(TN(l,g.a)+" jugó ayer (segundo día seguido)");if(g.neu)o.push("Sede neutral: "+g.neu+" (sin ventaja de local)");else o.push("Ventaja de local: "+TN(l,g.h));
+ if(l=="nba")o.push("Ritmo esperado: "+f.pace.toFixed(1)+" posesiones");else [g.a,g.h].forEach(t=>o.push(TN(l,t)+": "+(NH[t][2]/NH[t][1]).toFixed(2)+" goles a favor y "+(NH[t][3]/NH[t][1]).toFixed(2)+" en contra por partido"));
+ return `<div class="ai">📋 ${o.map(esc).join(" · ")}</div>`}
+function render2(g){const l=g.lg,s=st2(g),f=fcOf(g),w=$("#w");
+ const panel=`<div class="win"><div class="m">🧠 Ganador proyectado por el modelo</div><div class="big">${Math.abs(f.pH-50)<5?"Muy parejo, ligera ventaja de ":""}${TN(l,f.win)} <span class="m">${f.pw.toFixed(0)}%</span></div><div class="m">Marcador estimado: ${TN(l,g.h)} ${f.sH} – ${TN(l,g.a)} ${f.sA}</div><div class="bar"><i style="width:${f.pH.toFixed(0)}%"></i></div><div class="r m"><span>${TN(l,g.h)} ${f.pH.toFixed(0)}%</span><span>${TN(l,g.a)} ${(100-f.pH).toFixed(0)}%</span></div>${s.why?`<div class="m" style="margin-top:4px">🤖 ${esc(s.why)}</div>`:""}</div>`;
+ let body="";
+ if(l=="nba"){const pl=nbaPl(g,f),pk=nbaPicks(pl),up=pl.filter(x=>!x.out).sort((a,b)=>(b.pts+b.reb+b.ast)/(b.p[3]+b.p[4]+b.p[5])-(a.pts+a.reb+a.ast)/(a.p[3]+a.p[4]+a.p[5])).slice(0,3).map(x=>x.p[0]);
+  body=`<div class="win" style="border-color:var(--up)"><div class="m">🎯 Mejores selecciones del modelo</div>${pk.length?pk.map(c=>`<div class="r" style="margin-top:4px"><span><b>${esc(c.x.p[0])}</b> <span class="m">${esc(TN(l,c.x.t))}</span></span><span class="${c.d>0?"up":"dn"}"><b>${c.d>0?"MÁS":"MENOS"} de ${c.ln} ${c.lab}</b> · proy. ${c.pr.toFixed(1)}</span></div>`).join(""):`<div class="m">Sin selecciones claras.</div>`}<div class="m" style="margin-top:4px">La línea es el promedio de temporada redondeado a .5; la selección compara contra ella.</div></div>`;
+  const col=(t,h)=>`<div><h3>${TN(l,t)} ${h?"(local)":"(visitante)"}</h3>${pl.filter(x=>x.t==t).sort((a,b)=>(b.pts||0)-(a.pts||0)).map(x=>{const k=t+"|"+x.p[0],nt=s.note[k];
+   const row=(lab,ix,v)=>{const ln=line(x.p[ix]),d=v-ln;return `<div class="r"><span class="m">${lab} · línea ${ln}</span><span class="${d>=1?"up":d<=-1?"dn":""}"><b>${v.toFixed(1)}</b></span></div>`};
+   return `<div class="p ${x.out?"out":""}"><div class="n"><span>${up.includes(x.p[0])?"🔥 ":""}${esc(x.p[0])}</span>${selI(s,k)}</div>${nt?`<div class="m">🤖 ${esc(nt)}</div>`:""}<hr>${x.out?`<div class="m">Baja: no se proyecta</div>`:row("Puntos",3,x.pts)+row("Rebotes",4,x.reb)+row("Asistencias",5,x.ast)+`<div class="m">${x.p[2]} min por partido</div>`}</div>`}).join("")}</div>`;
+  body+=`<div class="cols" style="margin-top:12px">${col(g.a,false)}${col(g.h,true)}</div>`}
+ else{const pk=f.pick;
+  body=`<div class="win" style="border-color:var(--up)"><div class="m">🥅 Total de goles</div><div class="big">${f.tot.toFixed(1)} goles proyectados</div><div class="r"><span>Más de 5.5: <b>${(f.o55*100).toFixed(0)}%</b></span><span>Más de 6.5: <b>${(f.o65*100).toFixed(0)}%</b></span></div><div style="margin-top:6px" class="${pk[0]=="MÁS"?"up":"dn"}"><b>Selección: ${pk[0]} de ${pk[1]} goles (${(pk[2]*100).toFixed(0)}%)</b></div><div class="m">Goles esperados: ${TN(l,g.h)} ${f.lh.toFixed(2)} · ${TN(l,g.a)} ${f.la.toFixed(2)}</div></div>`;
+  const gsel=t=>`<label>Portero de ${TN(l,t)}<select data-g="${t}">${goalies(g,t).map(x=>`<option value="${esc(x[0])}" ${s.gk[t]==x[0]?"selected":""} ${(s.inj[t+"|"+x[0]]||0)==3?"disabled":""}>${esc(x[0])} (${x[1].toFixed(3).slice(1)})${(s.inj[t+"|"+x[0]]||0)==3?" · baja":""}</option>`).join("")}</select></label>`;
+  body+=`<div class="ctl">${gsel(g.a)}${gsel(g.h)}<span class="m">Cambiar al portero cambia la proyección. En el segundo de dos días seguidos se asume que juega el suplente.</span></div>`;
+  const col=(t,h)=>`<div><h3>${TN(l,t)} ${h?"(local)":"(visitante)"}</h3>${goalies(g,t).filter(x=>s.note[t+"|"+x[0]]).map(x=>`<div class="m">🥅 ${esc(x[0])}: ${esc(s.note[t+"|"+x[0]])}</div>`).join("")}${roster(g,t).map(p=>{const k=t+"|"+p[0],i=s.inj[k]||0,nt=s.note[k];
+   return `<div class="p ${i==3?"out":""}"><div class="n"><span>${esc(p[0])}</span>${selI(s,k)}</div>${nt?`<div class="m">🤖 ${esc(nt)}</div>`:""}<hr><div class="r"><span class="m">${p[2]} goles · ${p[3]} puntos en ${p[1]} partidos</span><b>${(p[3]/p[1]).toFixed(2)} pts/PJ</b></div></div>`}).join("")}</div>`;
+  body+=`<div class="cols" style="margin-top:12px">${col(g.a,false)}${col(g.h,true)}</div>`}
+ w.innerHTML=`<div class="hd"><div><h2 style="margin:0">${TN(l,g.a)} @ ${TN(l,g.h)}</h2><div class="m">${dl(g.d)} · ${esc(g.t)} hora de CDMX${g.neu?" · "+esc(g.neu):""}</div></div><div style="display:flex;gap:6px">${SM?`<button class="x" id="up2" ${s.ai.state=="loading"?"disabled":""}>🔄 Actualizar con IA</button>`:""}<button class="x" id="cl2">Cerrar ✕</button></div></div>
+ ${panel}${body.split('<div class="cols"')[0]}${autoB(s)}${aiBanner(s)}${factors(g,f)}${body.includes('<div class="cols"')?'<div class="cols"'+body.split('<div class="cols"')[1]:""}
+ <p class="note">${l=="nba"?"El modelo combina la eficiencia ofensiva y defensiva de cada equipo (puntos por 100 posesiones), el ritmo de juego, la localía, el cansancio por jugar días seguidos y las bajas (sus puntos se reparten entre los compañeros). Las proyecciones de jugadores ajustan su promedio por ritmo, defensa rival, minutos esperados y bajas del equipo. 🔥 = mayor alza frente a su promedio.":"El modelo usa goles a favor y en contra por partido de cada equipo, el % de salvadas del portero titular, la localía, el cansancio por jugar días seguidos y las bajas de jugadores clave. Con eso calcula los goles esperados de cada equipo y, con una distribución de Poisson, la probabilidad de ganar (incluye tiempo extra) y de que haya más o menos goles."} La IA ajusta por lo que el modelo no ve. Es una proyección, no una garantía.</p>`;
+ $("#cl2").onclick=close2;const u=$("#up2");if(u)u.onclick=()=>refresh2(g,true);
+ w.querySelectorAll("select[data-k]").forEach(x=>x.onchange=()=>{s.inj[x.dataset.k]=+x.value;delete s.note[x.dataset.k];render2(g)});
+ w.querySelectorAll("select[data-g]").forEach(x=>x.onchange=()=>{s.gk[x.dataset.g]=x.value;render2(g)})}
+function applyM2(g,v){const s=st2(g),l=g.lg,nba=l=="nba";
+  const map={};[g.a,g.h].forEach(t=>{roster(g,t).forEach(p=>map[p[0].toLowerCase()]=t+"|"+p[0]);if(!nba)goalies(g,t).forEach(x=>map[x[0].toLowerCase()]=t+"|"+x[0])});
+  let n=0;(Array.isArray(v?.jugadores)?v.jugadores:[]).forEach(j=>{const k=map[String(j?.nombre||"").toLowerCase()],es=String(j?.estatus||"").toLowerCase(),c=MAP2[es];
+   if(k&&es=="fuera_del_equipo"){s.gone[k]=1;n++}else if(k&&c!==undefined){s.inj[k]=c;s.note[k]=String(j.nota||"").slice(0,140);n++}});
+  (Array.isArray(v?.agregar)?v.agregar:[]).slice(0,6).forEach(a=>{const t=[g.a,g.h].find(x=>x==a?.equipo),nm=String(a?.nombre||"").trim().slice(0,40),N=x=>Number(a?.[x]);
+   if(!t||!nm||map[nm.toLowerCase()])return;let row;
+   if(nba){const pj=N("partidos"),mi=N("minutos"),pt=N("puntos"),rb=N("rebotes"),as=N("asistencias");if(!(pt>=3&&pt<=45&&rb>=0&&rb<=20&&as>=0&&as<=15))return;row=[nm,pj>0?pj:NB[t][4],mi>0?mi:28,pt,rb,as]}
+   else{const pj=N("partidos"),go=N("goles"),pt=N("puntos");if(!(pj>=1&&pj<=90&&go>=0&&pt>=go&&pt/pj<=2.5))return;row=[nm,pj,go,pt]}
+   (s.extra[t]=s.extra[t]||[]).push(row);const k=t+"|"+nm;s.inj[k]=MAP2[String(a?.estatus||"sano").toLowerCase()]??0;s.note[k]=String(a.nota||"").slice(0,140);map[nm.toLowerCase()]=k;n++});
+  if(!nba&&v?.porteros)[g.a,g.h].forEach(t=>{const p=v.porteros[t];if(!p)return;const nm=String(p.nombre||"").trim().slice(0,40),sv=Number(p.sv),gl=goalies(g,t),hit=gl.find(x=>x[0].toLowerCase()==nm.toLowerCase());
+   if(hit){if((s.inj[t+"|"+hit[0]]||0)<3)s.gk[t]=hit[0]}else if(nm&&sv>=.85&&sv<=.95){(s.extraG[t]=s.extraG[t]||[]).push([nm,sv,0]);s.gk[t]=nm}});
+  const lim2=nba?5:.4;[g.a,g.h].forEach(t=>{const x=Number(v?.ajuste?.[t]);if(Number.isFinite(x))s.adj[t]=Math.max(-lim2,Math.min(lim2,x))});
+  s.why=String(v?.analisis||"").slice(0,240);
+  const src=(Array.isArray(v?.fuentes)?v.fuentes:[]).filter(x=>typeof x?.url=="string"&&x.url.startsWith("https://")).slice(0,4);
+  return{n,src}}
+async function refresh2(g,force){const s=st2(g),l=g.lg;if(!SM||s.ai.state=="loading")return;if(s.ai.state=="done"&&!force)return;
+ let lim={};try{lim=await SM.limits()}catch(e){}
+ if(!lim.webSearch){s.ai={state:"error",msg:"La búsqueda web no está disponible aquí; ajusta las lesiones manualmente."};if(cur2==g)render2(g);return}
+ s.ai={state:"loading"};if(cur2==g)render2(g);ctrl2?.abort();const my=ctrl2=new AbortController();
+ const hoy=new Date().toLocaleDateString("es-MX",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+ const names=[g.a,g.h].map(t=>TN(l,t)+" ("+t+"): "+roster(g,t).map(p=>p[0]).join(", ")+(l=="nhl"?" | porteros: "+goalies(g,t).map(x=>x[0]).join(", "):"")).join("\n");
+ const b2b=[g.a,g.h].filter(t=>played(l,g.d,t)).map(t=>TN(l,t));
+ const nba=l=="nba";
+ const prompt=`Hoy es ${hoy}. Busca en la web la información MÁS RECIENTE y confiable (reporte oficial de lesiones, alineaciones probables, noticias de los equipos de esta semana) para el partido de la ${nba?"NBA":"NHL"} temporada 2026-27 ${TN(l,g.a)} @ ${TN(l,g.h)}, el ${dl(g.d)} de 2026 a las ${g.t} hora de Ciudad de México${g.neu?" en sede neutral ("+g.neu+")":""}.${b2b.length?" Juegan en días seguidos: "+b2b.join(", ")+".":""}
+Jugadores a revisar (usa EXACTAMENTE estos nombres):
+${names}
+1) Las plantillas salen de estadísticas al 16 de diciembre y pueden estar desactualizadas: verifica cada jugador con noticias de ESTA semana, no con tu memoria de temporadas pasadas. Estatus para este partido: sano, cuestionable, dudoso o baja. Si ya NO está en el equipo (cambiado, liberado) usa "fuera_del_equipo". Si no hay información fiable usa "desconocido" y no inventes nada. Nota breve en español (máx. 12 palabras).
+2) Agregar: hasta 2 jugadores importantes por equipo que falten en la lista (titulares o que estén produciendo mucho), con sus promedios REALES de la temporada 2026-27 ${nba?"(partidos, minutos, puntos, rebotes y asistencias por partido)":"(partidos, goles y puntos totales)"}. No agregues a nadie sin estadística confirmada.
+${nba?"":"3) Portero titular probable de cada equipo para este partido, con su % de salvadas de la temporada (ej. 0.905). Si no está confirmado, el más probable.\n"}${nba?"3":"4"}) Ajuste por factores que el modelo no ve (racha reciente, descanso, viajes, enfrentamientos recientes, rotaciones, motivación): un número por equipo entre ${nba?"-5 y 5 puntos":"-0.4 y 0.4 goles"} (positivo = ventaja extra para ese equipo, 0 si nada relevante) y una frase de análisis en español (máx. 30 palabras). No uses momios, líneas de apuestas ni la opinión popular.
+Responde SOLO con este JSON, sin texto extra: {"jugadores":[{"nombre":"","estatus":"sano|cuestionable|dudoso|baja|fuera_del_equipo|desconocido","nota":""}],"agregar":[{"equipo":"${g.a}|${g.h}","nombre":"",${nba?'"partidos":0,"minutos":0,"puntos":0,"rebotes":0,"asistencias":0':'"partidos":0,"goles":0,"puntos":0'},"estatus":"sano","nota":""}],${nba?"":`"porteros":{"${g.a}":{"nombre":"","sv":0},"${g.h}":{"nombre":"","sv":0}},`}"ajuste":{"${g.a}":0,"${g.h}":0},"analisis":"","fuentes":[{"titulo":"","url":""}]}`;
+ try{const v=await SM.json(prompt,{webSearch:true,signal:my.signal,cache:false});
+  const {n,src}=applyM2(g,v);
+  s.ai={state:"done",when:new Date().toLocaleString("es-MX",{dateStyle:"medium",timeStyle:"short"}),n,src};
+ }catch(e){if(e?.name=="AbortError"||my.signal.aborted){s.ai={state:"idle"};return}
+  s.ai={state:"error",msg:e?.code=="not_granted"?"No diste permiso a la IA; ajusta las lesiones manualmente o pulsa Actualizar con IA.":e?.code=="rate_limited"?"Demasiadas consultas seguidas; espera un momento y vuelve a intentar.":"No se pudo actualizar con IA; ajusta las lesiones manualmente."}}
+ if(cur2==g)render2(g)}
+function open2(g){const s=st2(g);cur2=g;render2(g);$("#ov").classList.add("on");$("#ov").scrollTop=0;if(SM&&!s.auto)refresh2(g)}
+function close2(){$("#ov").classList.remove("on");ctrl2?.abort();if(cur2&&S2[cur2.id]?.ai.state=="loading")S2[cur2.id].ai={state:"idle"};const l=cur2?.lg;cur2=null;if(l)renderGrid2(l)}
+$("#ov").onclick=e=>{if(e.target.id=="ov"){if(cur2)close2();else close()}};
+try{window.claude?.use?.("sample").then(x=>{if(x&&cur2){if(st2(cur2).ai.state=="idle"&&!st2(cur2).auto)refresh2(cur2);else render2(cur2)}}).catch(()=>{})}catch(e){}
+const fromH=()=>{let h="";try{h=location.hash||""}catch(e){}setLg(/^#nba/.test(h)?"nba":/^#nhl/.test(h)?"nhl":"nfl")};
+addEventListener("hashchange",fromH);fromH();
+// ===== Actualización automática: una tarea programada escribe en la colección "estado"; aquí se aplica a cada partido
+const fmtW=x=>{const d=new Date(x);return isNaN(d)?"":d.toLocaleString("es-MX",{dateStyle:"medium",timeStyle:"short"})};
+function addCal(c){let ch=false;["nba","nhl"].forEach(l=>{const D=c?.[l];if(!D||typeof D!="object")return;const TT=l=="nba"?NB:NH;
+ Object.keys(D).forEach(d=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||SCH[l][d]||!Array.isArray(D[d]))return;
+  const arr=D[d].filter(x=>Array.isArray(x)&&TT[x[0]]&&TT[x[1]]&&x[0]!=x[1]).slice(0,16).map(x=>[x[0],x[1],String(x[2]||"hora por definir").slice(0,20),x[3]?String(x[3]).slice(0,40):""]);
+  if(!arr.length)return;SCH[l][d]=arr;arr.forEach(x=>games[l].push({lg:l,d,a:x[0],h:x[1],t:x[2],neu:x[3]||"",id:l+"-"+d+"-"+x[0]+"-"+x[1]}));ch=true})});return ch}
+function applyDoc(id,data){if(!data||typeof data!="object")return false;
+ if(id=="calendario")return addCal(data);
+ const ver=String(data.actualizado||""),when=fmtW(ver),J=data.juegos;if(!when||!J||typeof J!="object")return false;let ch=false;
+ const src=v=>(Array.isArray(v?.fuentes)?v.fuentes:[]).filter(x=>typeof x?.url=="string"&&x.url.startsWith("https://")).slice(0,4);
+ let m=id.match(/^nfl-(\d+)$/);
+ if(m){Object.keys(J).forEach(k=>{const[a,h]=k.split("-"),gi=G.findIndex(x=>x[3]==+m[1]&&x[0]==a&&x[1]==h);if(gi<0)return;const st=initS(gi);
+  if(st.ai.state=="loading"||st.autoVer==ver)return;applyNFL(gi,J[k]);st.auto={when,src:src(J[k])};st.autoVer=ver;ch=true});return ch}
+ m=id.match(/^(nba|nhl)-(\d{4}-\d{2}-\d{2})$/);
+ if(m){Object.keys(J).forEach(k=>{const g=games[m[1]].find(x=>x.id==m[1]+"-"+m[2]+"-"+k);if(!g)return;const s=st2(g);
+  if(s.ai.state=="loading"||s.autoVer==ver)return;applyM2(g,J[k]);s.auto={when,src:src(J[k])};s.autoVer=ver;ch=true})}
+ return ch}
+async function cargarEstado(){try{const r=await fetch("data/estado.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();const D=j&&j.docs;if(!D||typeof D!="object")return;let ch=false;
+ Object.keys(D).sort((x,y)=>(x=="calendario"?-1:0)-(y=="calendario"?-1:0)).forEach(id=>{try{if(applyDoc(id,D[id]))ch=true}catch(e){}});
+ if(!ch)return;
+ if(lg=="nfl")renderGrid();else{renderDays(lg);renderGrid2(lg)}
+ if(cur!=null)render(cur);if(cur2)render2(cur2)}catch(e){}}
+cargarEstado();setInterval(cargarEstado,300000);
+})();
+</script></body></html>
